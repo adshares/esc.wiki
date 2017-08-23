@@ -3,6 +3,8 @@
 
 ## Methods
 
+* [get_me](#get_me)
+
 ## Methods reference
 
 ### get_me
