@@ -17,11 +17,13 @@ Time values must be provided in seconds since the beginnig of current epoch.
 
 ## Return values
 
+In case of success `esc` returns json formated objects. In case of error no objects are returned. Currently there is no support for reproting error codes.
+
 ### User account object
 
 ## Methods
 
-Methods are defined using the `ran` input parameter.
+Methods are defined using the `run` input parameter.
 
 name | description
 --- | ---
