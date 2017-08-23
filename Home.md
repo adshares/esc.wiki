@@ -21,8 +21,8 @@ name | description
 [send_again](#send_again) | resend a transaction
 [send_one](#send_one) | send payment to one destination
 [send_many](#send_many) | send payment to many destinations
-
-
+[set_account_status](#set_account_status) | set status bits of a user account
+[set_node_status](#set_node_status) | set status bits of a node
 
 ## Methods reference
 
