@@ -13,7 +13,7 @@ General input data must be provided in hexadecimal format without leading '0x' a
 Example: `"pkey" : "2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"`
 
 Integer values must be provided in decimal format.
-Time values must be provided in seconds since the beginnig current epoch.
+Time values must be provided in seconds since the beginnig of current epoch.
 
 ## Return values
 
