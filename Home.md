@@ -41,7 +41,8 @@ Broadcast a message on the network.
 **Fees**
 
 `fee` = (0x1000+0x10000*(`string_length`))/1000000000
-fee depends on the length of the broadcasted string (string_length).
+
+Fee depends on the length of the broadcasted string (string_length).
 
 **Returns**
 
