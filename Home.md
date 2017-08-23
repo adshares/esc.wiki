@@ -50,7 +50,7 @@ On success returns the updated [user account object](#user-account-object).
 
 **Errors**
 
-* time of the transaction (set by the `esc` program) may not be bigger than current clock time + 1 second
+* time of the transaction (set by the `esc` program) must not be bigger than node's current clock time + 1 second
 
 **Example**
 
