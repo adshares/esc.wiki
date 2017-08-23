@@ -39,10 +39,9 @@ broadcast a message on the network
 
 **Returns**
 
-On success returns [user account object](#User-account-object).
+On success returns [user account object](#user-account-object).
 
 **Example**
-
     ls -l
     echo 1
 ### change_account_key
