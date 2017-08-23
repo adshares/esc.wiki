@@ -31,37 +31,68 @@ name | description
 ## Methods reference
 
 ### broadcast
-broadcast a message on the network
+
+Broadcast a message on the network.
 
 **Parameters**
 
 * `message` hexadecimal string
 
+**Fees**
+
+`fee` = (0x1000+0x10000*(`string_length`))/1000000000
+fee depends on the length of the broadcasted string (string_length).
+
 **Returns**
 
-On success returns [user account object](#user-account-object).
+On success returns the updated [user account object](#user-account-object).
+
+**Errors**
+
+* time of the transaction (set by the `esc` program) may not be bigger than current clock time + 1 second
 
 **Example**
 
     (echo '{"run":"get_me"}'; echo '{"run":"broadcast","message":"D69BCCF69C2D0F6CED025A05FA7F3BA687D1603AC1C8D9752209AC2BBF2C4D17"}') | ./esc
+
 ### change_account_key
-change public key of my account
+
+Change public key of my account.
+The transaction takes as argument the signature of an empty string signed with the new private key.
+The signature is used only as the checksum of the new private key.
+
 **Parameters**
-none
+
+* `pkey` new public key
+* `signature` signature of an empty string signed with the new private key
+
 **Returns**
-`Object` , 
+
+On success returns the updated [user account object](#user-account-object).
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"change_account_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63","signature":"D050CCFC88086A13BC6633BF8267523E2E51607EE01D60AF40A3A1AA12E6F078B6AD9231335D774AE37E7CCF48401B7D9D7D1D68FB3BBB22508685BB31368905"}') | ./esc
+
 ### change_node_key
-change public key of a node
+
+Change public key of the node I manage.
+For the transaction to be accepted, I have to be the admin of the node that receives the trasaction.
+After broadcast of this transaction to the newtwork the node will look for a new matching private key in `key/key.txt`.
+If the key is found, the node will continue signing message with the new key. If the key is not found the node will not sign any new messages.
+
 **Parameters**
-none
+
+* `pkey` new public key
+
 **Returns**
-`Object` , 
+
+On success returns the updated [user account object](#user-account-object).
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"}') | ./esc
+
 ### create_account_key
 create new user account
 **Parameters**
