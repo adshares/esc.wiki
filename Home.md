@@ -3,7 +3,10 @@
 
 ## Methods
 
-* [get_me](#get_me)
+name | description
+--- | ---
+[get_me](#get_me) | get current user account info
+[get_account](#get_account) | get account info for any user
 
 ## Methods reference
 
