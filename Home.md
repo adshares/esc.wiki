@@ -1,11 +1,22 @@
 # ESC API
 ---
 
+## Input values
+
+Input must be provided in json format.
+The main input is the definition of the requested transaction method. The method is defined using the `run` parameter (Example: `"run":"get_me"`).
+General input data must be provided in hexadecimal format without leading '0x' and with even number of characters (hexadecimal digids)
+(Example of a public key input: `"pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"`).
+Integer values must be provided in decimal format.
+Time values must be provided in seconds sinceithe beginnig current epoch.
+
 ## Return values
 
 ### User account object
 
 ## Methods
+
+Methods are defined using the `ran` input parameter.
 
 name | description
 --- | ---
@@ -34,9 +45,10 @@ name | description
 
 Broadcast a message on the network.
 
+
 **Parameters**
 
-* `message` hexadecimal string
+* `message` hexadecimal string (without leading '0x', with even number of character)
 
 **Fees**
 
