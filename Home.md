@@ -42,8 +42,8 @@ broadcast a message on the network
 On success returns [user account object](#user-account-object).
 
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"broadcast","message":"D69BCCF69C2D0F6CED025A05FA7F3BA687D1603AC1C8D9752209AC2BBF2C4D17"}') | ./esc
 ### change_account_key
 change public key of my account
 **Parameters**
