@@ -287,9 +287,9 @@ Comminication errors include:
 
 Validation errors include:
 * `ERROR opening vip/....vip, fatal`
-* `ERROR failed to match viphash for header %08X, fatal`
-* `ERROR failed to match oldhash for header %08X, fatal`
-* `ERROR failed to confirm nowhash for header %08X, fatal`
+* `ERROR failed to match viphash for header ..., fatal`
+* `ERROR failed to match oldhash for header ..., fatal`
+* `ERROR failed to confirm nowhash for header ..., fatal`
 * `ERROR vipkey (...) not found ...` [not fatal]
 * `ERROR vipkey (...) failed ...` [not fatal]
 
