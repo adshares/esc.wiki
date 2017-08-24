@@ -12,14 +12,19 @@ General input data must be provided in hexadecimal format without leading '0x' a
 
 Example: `"pkey" : "2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"`
 
-Integer values must be provided in decimal format.
+Integer values (for example amount of coins) must be provided in decimal format.
 Time values must be provided in seconds since the beginnig of current epoch.
+Special format are used for node ids, account ids, and transaction ids.
 
 ## Return values
 
 In case of success `esc` returns json formated objects. In case of error no objects are returned. Currently there is no support for reproting error codes.
 
 ### User account object
+
+## Fees
+
+Fees are expressed in ESC (the main ESC network token).
 
 ## Methods
 
@@ -45,6 +50,8 @@ name | description
 [send_many](#send_many) | send payment to many destinations
 [set_account_status](#set_account_status) | set status bits of a user account
 [set_node_status](#set_node_status) | set status bits of a node
+[unset_account_status](#unset_account_status) | unset status bits of a user account
+[unset_node_status](#unset_node_status) | unset status bits of a node
 
 ## Methods reference
 
@@ -88,6 +95,10 @@ The signature is not verified by `escd`.
 * `pkey` new public key as hexadecimal string
 * `signature` signature (as hexadecimal string) of an empty string signed with the new private key
 
+**Fees**
+
+`fee` = 0x1000/1000000000
+
 **Returns**
 
 On success returns the updated local [user account object](#user-account-object).
@@ -100,44 +111,71 @@ On success returns the updated local [user account object](#user-account-object)
 
     (echo '{"run":"get_me"}'; echo '{"run":"change_account_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63","signature":"D050CCFC88086A13BC6633BF8267523E2E51607EE01D60AF40A3A1AA12E6F078B6AD9231335D774AE37E7CCF48401B7D9D7D1D68FB3BBB22508685BB31368905"}') | ./esc
 
-
-
-
-
-
-
 ### change_node_key
 
 Change public key of the node I manage.
-For the transaction to be accepted, I have to be the admin of the node that receives the trasaction.
-After broadcast of this transaction to the newtwork the node will look for a new matching private key in `key/key.txt`.
-If the key is found, the node will continue signing message with the new key. If the key is not found the node will not sign any new messages.
+After broadcast of this transaction to the newtwork the node will look for a new matching private key in the key file of the node (`key/key.txt`).
+If the key is found, the node will continue signing future messages with the new key. If the key is not found the transaction is rejected.
+Node key changes are expensive and complicated procedures that modify core parameters of the network. It is advised to do this rarely.
+If the `node` parameter is provided, the transactions attempts to set a new key for a remote double-spend node.
+Only the master VIP node has the right to do this and only keys of double-spend nodes can be changed remotely.
 
 **Parameters**
 
 * `pkey` new public key
+* `node` node id (4 characters) [optional]
+
+**Fees**
+
+`fee` = 0x10000000/1000000000
 
 **Returns**
 
 On success returns the updated [user account object](#user-account-object).
 
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
 
     (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"}') | ./esc
 
-### create_account_key
-create new user account
+### create_account
+
+Create new user account.
+
 **Parameters**
+
 none
+
+**Fees**
+
+For local accounts the fee is small:
+
+`fee` = 0x1000/1000000000
+
+For remote accounts the fee is much larger:
+
+`fee` = 0x100000/1000000000
+
 **Returns**
-`Object` , 
+
+On success returns the updated [user account object](#user-account-object).
+
+**Errors**
+
 **Example**
-    ls -l
-    echo 1
-### create_node_key
+
+### create_node
 create new node
 **Parameters**
 none
+
+**Fees**
+
+`fee` = 0x10000000/1000000000
+
 **Returns**
 `Object` , 
 **Example**
@@ -147,6 +185,11 @@ none
 get account info of any user
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -156,6 +199,11 @@ none
 download and store block headers
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -165,6 +213,11 @@ none
 download broadcast messages
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -174,6 +227,11 @@ none
 download and store my transaction log
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -183,6 +241,11 @@ none
 returns user account information for the connecting user
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -201,6 +264,11 @@ none
 get list of public keys of VIP nodes
 **Parameters**
 none
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
 **Returns**
 `Object` , 
 **Example**
@@ -210,6 +278,11 @@ none
 retrieve funds from a remote node
 **Parameters**
 none
+
+**Fees**
+
+`fee` = 0x100000/1000000000 paid only during initiation of the procedure
+
 **Returns**
 `Object` , 
 **Example**
@@ -219,6 +292,12 @@ none
 resend a transaction
 **Parameters**
 none
+
+**Fees**
+
+The fees of the original transaction apply.
+The resubmission process implies that the original transaction was not received or accepted by the network so the total fees remain unchanged.
+
 **Returns**
 `Object` , 
 **Example**
@@ -246,6 +325,11 @@ none
 set status bits of a user account
 **Parameters**
 none
+
+**Fees**
+
+`fee` = 0x10000/1000000000
+
 **Returns**
 `Object` , 
 **Example**
@@ -255,6 +339,39 @@ none
 set status bits of a node
 **Parameters**
 none
+
+**Fees**
+
+`fee` = 0x10000/1000000000
+
+**Returns**
+`Object` , 
+**Example**
+    ls -l
+    echo 1
+### unset_account_status
+unset status bits of a user account
+**Parameters**
+none
+
+**Fees**
+
+`fee` = 0x10000/1000000000
+
+**Returns**
+`Object` , 
+**Example**
+    ls -l
+    echo 1
+### unset_node_status
+unset status bits of a node
+**Parameters**
+none
+
+**Fees**
+
+`fee` = 0x10000/1000000000
+
 **Returns**
 `Object` , 
 **Example**
