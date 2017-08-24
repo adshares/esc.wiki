@@ -253,7 +253,7 @@ While downloading, the blocks signatures are validated.
 Changes in the VIP public keys are also validated and recorded.
 Block headers are stored in 'blk/'. VIP keys are stored in 'vip/'.
 Local block header ('blk/') repository containes only hashes of blocks validated by confirming the correctes of the signing signature sequence.
-The repository will grow approximatelly only by 32 bytes with every new block and due to its small size should fit on a mobile device.
+The repository will grow approximatelly only by 32 bytes with every new block and, due to its small size, should fit on a mobile device.
 
 **Parameters**
 
