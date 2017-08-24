@@ -37,7 +37,7 @@ name | description
 [change_node_key](#change_node_key) | change public key of a node
 [create_account](#create_account_key) | create new user account
 [create_node](#create_node_key) | create new node
-[get_account](#get_account) | get account info of any user
+[get_account](#get_account) | get account info by address
 [get_blocks](#get_blocks) | download and store block headers
 [get_broadcast](#get_broadcast) | download broadcast messages
 [get_log](#get_log) | download and store my transaction log
@@ -131,7 +131,7 @@ Only the master VIP node has the right to do this and only keys of double-spend 
 
 **Returns**
 
-On success returns the updated [user account object](#user-account-object).
+On success returns the updated local [user account object](#user-account-object).
 
 **Errors**
 
@@ -140,14 +140,23 @@ No errors specific to this method are returned by `esc`.
 **Example**
 
     (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63","node":"000F"}') | ./esc
 
 ### create_account
 
 Create new user account.
+If no `node` parameter is provided or `node` is "0000" the node will assume I request a new local account managed by the same node.
+If the `node` parameter us not "0000" and not equal to the local node id, the node will assume that I request the creation of an account by a remote node (remote account).
+Local account creation requests are cheaper and are processed emidiately by the node (accepted or rejected).
+In case of success the node will modify the local account and modify the paired account id.
+Remote account creation requests are expensive and the success of the process depends on the responce of the remote node.
+The result of the process will be stored in my log kept by my node.
+The logs need to be examined to extract the new account id created by the remote node.
+In both cases (local and remote) the new account will have the same public key as the original account.
 
 **Parameters**
 
-none
+* `node` node id (4 characters) [optional]
 
 **Fees**
 
@@ -159,17 +168,34 @@ For remote accounts the fee is much larger:
 
 `fee` = 0x100000/1000000000
 
+In addition to the fees the "minimum account creation balance" (0x10000000/1000000000) is deducted from the sending account and credited to the new account.
+In case of failure the balance is returned to the sending account.
+In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node failes to accept the request within the same block period.
+
 **Returns**
 
-On success returns the updated [user account object](#user-account-object).
+On success returns the updated local [user account object](#user-account-object).
+For local account creation the updated local [user account object](#user-account-object) contains the paired account id, that can be used to obtain the id of the newly created account.
+For remote account creation future logs must be examined to check for the id of the created account.
 
 **Errors**
 
+No errors specific to this method are returned by `esc`.
+
 **Example**
 
+    (echo '{"run":"get_me"}'; echo '{"run":"create_account"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"create_account","node":"000F"}') | ./esc
+
 ### create_node
-create new node
+
+Create new node.
+Node creation is a process that requires synchronized effort of the network.
+The process can fail if there range of available ids is exhausted and there are no available zombie nodes.
+The new node id will be recorded in the logs of the sending account after the completion of the block.
+
 **Parameters**
+
 none
 
 **Fees**
@@ -177,24 +203,47 @@ none
 `fee` = 0x10000000/1000000000
 
 **Returns**
-`Object` , 
+
+On success returns the updated local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"create_node"}') | ./esc
+
 ### get_account
-get account info of any user
+
+get account info by address.
+
 **Parameters**
-none
+
+* `address` account id in the standard format "NNNN-UUUUUUUU-XXXX".
+"NNNN" indicates the node id (hexadecimal string).
+"UUUUUUUU" is the id of the user account (hexadecimal string).
+"XXXX" is the account address checksum. If the checksum is not known the string "XXXX" can be used.
 
 **Fees**
 
 This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+On success returns the local and the global [user account object](#user-account-object).
+The local version of the object represents the status of the object after commiting all transactions submitted to the node.
+The global version of the object represents the status of the object after processing messages avaialble on the network.
+Both objects may differ if local transactions submitted from the account are not yet processed by the network or if there are transactions generated by the network (for example remote account creation or dividend payments) that have not yet been fully processed by the local node (local office).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    echo '{"run":"get_account","address":"000F-0000000F-XXXX"}' | ./esc
+
 ### get_blocks
 download and store block headers
 **Parameters**
