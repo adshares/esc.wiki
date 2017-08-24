@@ -220,10 +220,12 @@ get account info by address.
 
 **Parameters**
 
-* `address` account id in the standard format "NNNN-UUUUUUUU-XXXX".
+* `address` account id in the standard format "NNNN-UUUUUUUU-XXXX" [optional].
 "NNNN" indicates the node id (hexadecimal string).
 "UUUUUUUU" is the id of the user account (hexadecimal string).
 "XXXX" is the account address checksum. If the checksum is not known the string "XXXX" can be used.
+
+If account address is not provided, my account is returned.
 
 **Fees**
 
@@ -242,22 +244,61 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    echo '{"run":"get_account","address":"000F-0000000F-XXXX"}' | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"get_account","address":"000F-0000000F-XXXX"}') | ./esc
 
 ### get_blocks
-download and store block headers
+
+Download, process and store a range of block headers in local archive.
+While downloading, the blocks signatures are validated.
+Changes in the VIP public keys are also validated and recorded.
+Block headers are stored in 'blk/'. VIP keys are stored in 'vip/'.
+
 **Parameters**
-none
+
+* `from` first block time in seconds since epoch as decimal number [optional].
+If parameter is missing `esc` will request the download starting after the last localy storred block header.i
+If local block header repository is empty 0 will be passed to the node and the node will set this parameter to the time of the first block it knows.
+* `to` block time of the last block to downlaod, in seconds since epoch as decimal number [optional].
+If parameter is missing the node will send all blocks from the starting block untill the last known block on the network.
+The node will only return a range of blocks for which the set of VIP keys did not change.
+
+In the most common use case no parameters are provided.
 
 **Fees**
 
 This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+Nothing is returned except errors and debug messages.
+
+**Errors**
+
+`esc` will report many communication and validation errors specific for the method.
+
+Comminication errors include:
+* `ERROR, failed to read VIP keys for first hash`
+* `ERROR, failed to read blocks since ...`
+* `ERROR, failed to check ... VIP keys for hash ...`
+* `ERROR, failed to confirm first header hash, fatal`
+* `ERROR, failed to get correct block ..., fatal`
+* `ERROR, failed to get signatures for header ...`
+* `ERROR, failed to check VIP keys for hash ...`
+
+Validation errors include:
+* `ERROR opening vip/....vip, fatal`
+* `ERROR failed to match viphash for header %08X, fatal`
+* `ERROR failed to match oldhash for header %08X, fatal`
+* `ERROR failed to confirm nowhash for header %08X, fatal`
+* `ERROR vipkey (...) not found ...` [not fatal]
+* `ERROR vipkey (...) failed ...` [not fatal]
+
+In case of error local block archive (block headers) will not be updated.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_blocks","from":0,"to":0}') | ./esc
+
 ### get_broadcast
 download broadcast messages
 **Parameters**
