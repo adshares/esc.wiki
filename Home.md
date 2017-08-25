@@ -4,6 +4,8 @@
 ## Input values
 
 Input must be provided in json format.
+The input for a single transaction should be in a single line (this can be overwritten by startup settings).
+Multiple input lines will be interpreted as multiple independend method calls.
 The main input is the definition of the requested transaction method. The method is defined using the `run` parameter.
 
 Example: `"run" : "get_me"`
@@ -258,11 +260,12 @@ The repository will grow approximatelly only by 32 bytes with every new block an
 **Parameters**
 
 * `from` first block time in seconds since epoch as decimal number [optional].
-If parameter is missing `esc` will request the download starting after the last localy storred block header.i
+If parameter is missing `esc` will request the download starting after the last localy storred block header.
 If local block header repository is empty 0 will be passed to the node and the node will set this parameter to the time of the first block it knows.
-* `to` block time of the last block to downlaod, in seconds since epoch as decimal number [optional].
+* `to` block time of the last block to download, in seconds since epoch as decimal number [optional].
 If parameter is missing the node will send all blocks from the starting block untill the last known block on the network.
-The node will only return a range of blocks for which the set of VIP keys did not change.
+In a single request the node will only return a range of blocks for which the set of VIP keys did not change.
+A second request (transaction call) is needed to download the subsequent range of blocks.
 
 In the most common use case no parameters are provided.
 
@@ -273,6 +276,7 @@ This transaction is not sent to the network, so there is no network fee.
 **Returns**
 
 Nothing is returned except errors and debug messages.
+Local block and VIP keys repository is updated.
 
 **Errors**
 
@@ -302,19 +306,42 @@ In case of error local block archive (block headers) will not be updated.
     (echo '{"run":"get_me"}'; echo '{"run":"get_blocks","from":0,"to":0}') | ./esc
 
 ### get_broadcast
-download broadcast messages
+
+Display broadcast messages log from a block.
+If no block time is provided the last completed block is assumed.
+The node does not guaranty the completness, consistancy nor order of broadcast messages stored in the log.
+It is expected that different nodes have different order of broadcast messages in log files.
+It is possible that broadcast messages are duplicated or copies of them are in different log files on different nodes.
+The node guaranties that at least one copy of the broadcast message is in the log file of the block in which the broadcast message is included.
+Logs from older blocks are expected to remain unchanged on a node, unless the node will resync these blocks again.
+
+`esc` keeps a local archive of broadcact message log files in the 'bro/' directory. `esc` will automatically request missing log files from the node.
+If the downloaded log file is from an incompleted block the log file willl not be saved in local archive.
+
 **Parameters**
-none
+
+* `from` block time in seconds since epoch as decimal number [optional].
+If block time is not provided (is equall zero) the node will return the log file from the last commited block.
+It is expected that this log file will not change in the future on this node, unless the node will resync the block again.
 
 **Fees**
 
 This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+...
+
+If the supplied block time is in a future block the node will retrun an empty broadcast log file.
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_broadcast","from":1491210824) | ./esc
+
 ### get_log
 download and store my transaction log
 **Parameters**
