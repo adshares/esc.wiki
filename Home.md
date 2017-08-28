@@ -330,9 +330,34 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
 
-...
+The method returns info about the log file:
+* `log_file` archive|new|pending
+  archive: reporting previously reported broadcast log
+  new: reporting new broadcast log
+  pending: reported broadcast log is not final
+* `block_time` time of the block in seconds since epoch
+* `block_time_hex` time of the block in seconds since epoch in hexadecimal format, compatible with filename format in 'bro/' archive directory
 
-If the supplied block time is in a future block the node will retrun an empty broadcast log file.
+The method retunrs info about the broadcast transactions in the log file. The transactions are storred in the json `blocktree` array and contain:
+* `block_time` block time of the transaction in seconds
+* `block_time` block time of the transaction as date string
+* `node` node of the sender
+* `account` account id of the sender
+* `address` account address of the sender
+* `account_msid` message id of the sender
+* `time` time of the transaction in seconds
+* `date` time of the transaction ad date string
+* `message` broadcasted message in hexadecimal format
+* `data` transaction data string in hexadecimal format
+* `signature` transaction signature in hexadecimal format
+* `input_hash` transaction input hash used when signing in hexadecimal format
+* `public_key` public key of the sender when signing in hexadecimal format
+* `verify` failed|passed , result of the verification of the signature
+* `node_msid` node message id of the message
+* `node_mpos` position of the broadcast transaction in message
+* `id` id of the transaction
+
+If the supplied block time is in an unknown, future block the node will return an empty broadcast log file.
 
 **Errors**
 
@@ -343,19 +368,100 @@ No errors specific to this method are returned by `esc`.
     (echo '{"run":"get_me"}'; echo '{"run":"get_broadcast","from":1491210824) | ./esc
 
 ### get_log
-download and store my transaction log
+
+Download and store my transaction log. The log includes incomming and outgoing transactions.
+With every `get_log` method call `esc` will read the local log archive of the user to load the time of the latest downloaded log entry.
+`esc` will then request from the node log entries not earlier than the time loaded from the archive.
+Downloaded entries will be checked for duplicates and appended to the local archive.
+After download and store the method will print all entries starting from the time provided in the `from` parameter.
+
+Using default settings the node will purge its the log file of the user frequently keeping at least a 4kB block of latest logs.
+However log entries that are younger than 0x800 blocks (MAX_LOG_AGE) will not be deleted.
+
 **Parameters**
-none
+
+* `from` earliest time of the log entry in seconds since epoch as decimal number [optional].
+If time is not provided (is equall zero) the full log will be returned.
 
 **Fees**
 
 This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+The transaction log will be returned in the jason array `log`.
+Each transaction can have following fields:
+* `time` time, the log entry was created by the server, in seconds since epoch
+* `date` time as date string
+* `type_no` transaction type (method) as integer including status bits. Currently 2 bits are OR'ed to transaction number:
+  0x4000 indicating log error (restart of the node with forced resync of older blocks),
+  0x8000 indicating transaction originating from the network
+* `confirmed` placeholder, always equal 1
+* `type` transaction type (method) as string (without status bits)
+
+Depending on the type of transaction entry different additional parameters are provided.
+The list below is groupped by types.
+
+`node_started` with error 0x4000:
+* `account.error` always equal 'logerror'
+* `account.newtime` server starting new sync from this time in the past (in seconds)
+* `account.newdate` server starting new sync from this time in the past (as date string)
+* `account.badtime` server failed at this time (in seconds)
+* `account.baddate` server failed at this time (as date string)
+* `account.badblock` server failed after this block time (in seconds)
+
+`node_started` without error:
+* `node_start_msid` node message id when node started
+* `node_start_block` block time when node started (in seconds)
+* `dividend` added dividend
+Info about my account is returned at node start
+* `account.balance` balance 
+* `account.local_change` time of last local (outgoing) transaction
+* `account.remote_change` time of last remote transaction
+* `account.hash_prefix_8` first 8 bytes of account message hash
+* `account.public_key_prefix_6` first 6 bytes of public key
+* `account.status` status bits as integer
+* `account.msid` last local (outgoing) transaction number
+* `account.node` node of the account as integer
+* `account.id` user id of the account
+* `account.address` address of the account
+
+`dividend` record:
+* `node_msid` node message id ad dividend block
+* `node_block` dividend block time (in seconds)
+* `dividend` added dividend
+
+`bank_profit` from a remote message
+* `profit` profit for the node
+* `node` node sensind the message
+* `node_msid` message id of the message
+* `profit_fee` fees on local transactions
+* `profit_div` fees on account maintanance
+* `profit_put` fees on incomming remote wire transfer transactions
+
+`bank_profit` from all local transactions in a block:
+* `profit` profit for the node
+* `node_block` block time of accounting (in seconds)
+* `fee` total revenue amount
+
+...
+
+
+
+
+
+
+
+**Errors**
+
+* `ERROR reading log length` failed to comminucate with the node, fatal.
+* `ERROR reading log` failed to read the log after reading log length, fatal.
+* `No new log entries` is reported if no log entries with time not earlier than provided were downloaded from the node
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_log","from":1491210824) | ./esc
+
 ### get_me
 returns user account information for the connecting user
 **Parameters**
