@@ -402,6 +402,8 @@ Each transaction can have following fields:
 Depending on the type of transaction entry different additional parameters are provided.
 The list below is groupped by types.
 
+The following transactions are incomming transactions initiated by the network:
+
 `node_started` with error 0x4000:
 * `account.error` always equal 'logerror'
 * `account.newtime` server starting new sync from this time in the past (in seconds)
@@ -446,13 +448,51 @@ Info about my account is returned at node start
 * `profit_get` fees on retrieve_funds transactions
 * `fee` bank fee on number of accounts
 
-`account_created`
-* `node` node sending the message
+`account_created` remote account creation request response
+* `node` node cerating the account
+* `node_block` block time (in seconds)
+if successfull
+* `account` user id of the new account
+* `address` of the new account
+* `request` failed|accepted|late
+  failed: node did not create the account 
+  accepted: node created the account
+  late: node created the account in the next block after account creation request transaction
+* `amount` amount returned on failure (0 or 0x10000000/1000000000 (USER_MIN_MASS))
+* `public_key` public key of the new account (hexadecimal)
 
+`create_node` create node request response
+* `node_block` block time (in seconds)
+* `node` id of the created node
+* `request` accepted|failed
+  accepted: node created
+  failed: node creation failed
+* `amount` amount returned on failure (0 or 0x1000000000/1000000000 (BANK_MIN_TMASS))
 
+The remaining transactions were initiated by users.
+The list of returned fields includes those listed below.
+For some transaction some fields are not available.
 
-
-
+* `node` node id of the sender or receiver (as integer)
+* `account` user id of the sender or receiver
+* `address` accuont address of the sender or receiver
+* `node_block` block time of the transaction
+* `node_msid` mode message id of the transaction
+* `account_msid` trasaction id of the sender
+* `amount` amount transferred
+* `sender_fee` fee paid
+* `message` message info as 32 byte hexadecimal string 
+* `sender_balance` account balance of the sender
+* `sender_amount` total cost of the transaction
+* `sender_fee` fee of the transaction
+* `sender_fee_total` total fee of complete MPT transaction
+* `sender_public_key_prefix_5` first 5 bytes of sender public key
+* `sender_public_key_prefix_6` first 6 bytes of sender public key
+* `sender_status` status bits of the sending account
+* `inout` in|out
+  in: incomming transaction
+  out: outgoing transaction
+* `id` id of the transaction
 
 **Errors**
 
@@ -465,19 +505,10 @@ Info about my account is returned at node start
     (echo '{"run":"get_me"}'; echo '{"run":"get_log","from":1491210824) | ./esc
 
 ### get_me
-returns user account information for the connecting user
-**Parameters**
-none
 
-**Fees**
+Returns the same as [get_account](#get_account) with no account address.
+Returns info about my account.
 
-This transaction is not sent to the network, so there is no network fee.
-
-**Returns**
-`Object` , 
-**Example**
-    ls -l
-    echo 1
 ### get_transaction
 get info about a single transaction
 **Parameters**
