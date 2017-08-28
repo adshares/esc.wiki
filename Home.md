@@ -431,21 +431,23 @@ Info about my account is returned at node start
 * `node_block` dividend block time (in seconds)
 * `dividend` added dividend
 
-`bank_profit` from a remote message
+`bank_profit` from a message
 * `profit` profit for the node
-* `node` node sensind the message
-* `node_msid` message id of the message
-* `profit_fee` fees on local transactions
-* `profit_div` fees on account maintanance
-* `profit_put` fees on incomming remote wire transfer transactions
+* `node` node sending the message
+* `node_msid` node message id of the message
+* `profit_fee` fees on local transactions (if my node's message)
+* `profit_div` fees on account maintanance (if my node's message)
 
-`bank_profit` from all local transactions in a block:
+`bank_profit` from network transactions and maintanance at block end
 * `profit` profit for the node
 * `node_block` block time of accounting (in seconds)
-* `fee` total revenue amount
+* `profit_div` fees on account maintanance
+* `profit_usr` fees on remote user account creation
+* `profit_get` fees on retrieve_funds transactions
+* `fee` bank fee on number of accounts
 
-...
-
+`account_created`
+* `node` node sending the message
 
 
 
