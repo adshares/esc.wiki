@@ -396,7 +396,7 @@ Each transaction can have following fields:
 * `type_no` transaction type (method) as integer including status bits. Currently 2 bits are OR'ed to transaction number:
   0x4000 indicating log error (restart of the node with forced resync of older blocks),
   0x8000 indicating transaction originating from the network
-* `confirmed` placeholder, always equal 1
+* `confirmed` placeholder, always equal 1, depreciated
 * `type` transaction type (method) as string (without status bits)
 
 Depending on the type of transaction entry different additional parameters are provided.
@@ -502,7 +502,7 @@ For some transaction some fields are not available.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_log","from":1491210824) | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"get_log","from":1491210824}') | ./esc
 
 ### get_me
 
@@ -510,46 +510,130 @@ Returns the same as [get_account](#get_account) with no account address.
 Returns info about my account.
 
 ### get_transaction
-get info about a single transaction
+
+Get info about a single transaction.
+The transaction info is loaded from local archive or downloaded from the node if missing.
+The transaction is verified by validating the hash path and comaring the result with the block hash stored in local archive.
+If the block hash is missing from the archive the transaction can not be validated and an error is returned.
+Update local block hash archive to resolve this problem ([get_blocks](#get_blocks));
+Only validated transactions are stored in local archive.
+
 **Parameters**
-none
-**Returns**
-`Object` , 
-**Example**
-    ls -l
-    echo 1
-### get_vipkyes
-get list of public keys of VIP nodes
-**Parameters**
-none
+
+* `txid` in format 'BBBB:MMMMMMMM:PPPP' (BBBB: node id, MMMMMMMM: node message id, PPPP: position)
 
 **Fees**
 
 This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+A transaction object is returned.
+* `network_tx.id` transaction id in format 'BBBB:MMMMMMMM:PPPP'
+* `network_tx.block_id` block id
+* `network_tx.node_id` node id
+* `network_tx.node_msid` node message id
+* `network_tx.position` position in message
+* `network_tx.len` length of the transaction data
+* `network_tx.hash_path_len` number of hashes in hash path (path to block hash)
+* `network_tx.hextstring` transaction data as hexadecimal string
+* `network_tx.hashpath` hash path to block hash
+* `network_tx.type` transaction type (method)
+* `network_tx.abank` sender node id
+* `network_tx.auser` sender user id
+* `network_tx.amsid` sender transaction number
+* `network_tx.ttime` time of the transaction
+* `network_tx.bbank` target node id
+* `network_tx.buser` target user id
+* `network_tx.amount` amount
+* `network_tx.message` transaction memo (32 byte message)
+* `network_tx.signature` transaction signature
+
+For some transaction type the meaning of the reported fileds (abank, auser, amsid, ttime, bbank, buser, amount, message) can differ.
+
+**Errors**
+
+* `ERROR, failed to read transaction path for txid ...` comunication error, fatal.
+* `ERROR, got empty block for txid ...` missing transaction data, fatal.
+* `ERROR, got wrong transaction ...` wrong transaction data, fatal.
+* `ERROR, failed to load hash for block ...` missing block info in local archive.
+  The requested transaction can not be verified because it is included in a block that is not stored in local block archive. Local archive should be updated to fix this problem. See: [get_blocks](#get_blocks).
+* `ERROR, failed to confirm first hash for txid ...` wrong transaction data, incorrect (first) hash, fatal.
+* `ERROR, failed to confirm nowhash for txid ...` wrong transaction data, incorrect hash tree, fatal.
+* `ERROR opening txs/...` error opening transaction archive file. Transaction will not be archived.
+
 **Example**
-    ls -l
-    echo 1
-### retrieve_funds
-retrieve funds from a remote node
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_transaction","txid":"0001:00000002:0001"}') | ./esc
+
+### get_vipkyes
+
+Get list of public keys of VIP nodes.
+These sets are usually downloaded during block download ([get_blocks](#get_blocks)).
+Running this method will overwrite the data for the provided hash if it exists in the archive.
+
 **Parameters**
-none
+
+* `viphash` 32 bytes long hexadecimal string representing the hash of the VIP keys set.
 
 **Fees**
 
-`fee` = 0x100000/1000000000 paid only during initiation of the procedure
+This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
-`Object` , 
+
+* `viphash` requested hash of VIP keys set
+* `vipkeys` keys of VIP servers, first key is the key of the master VIP server
+
+**Errors**
+
+* `ERROR, failed to read VIP keys for hash ...` set not found by node, fatal
+* `ERROR, failed to check VIP keys for hash ...` incorrect data received, fatal
+* `ERROR opening vip/..., fatal` failed to store vip set in archive, fatal
+
 **Example**
-    ls -l
-    echo 1
-### send_again
-resend a transaction
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_vipkeys","viphash":"D3FD529F6305F574BA22F3BDF761B4778094CB38958300ACDF21D35BE03BDC4F"}') | ./esc
+
+### retrieve_funds
+
+Retrieve funds from a remote node.
+The public key of the account on the remote node must match the key of my account.
+This method must be called 2 times to retrieve funds.
+The remote account must be silent for 256 blocks before executing the first transaction (initiation).
+Another 256 blocks must pass after initiation to finally retrieve the funds with the second call.
+All funds from the remote account will be transfered.
+This method does not require the intervention of the remote node.
+This method is usefull in case of node failur or dispute with the node.
+
 **Parameters**
-none
+
+* `address` account id in the standard format "NNNN-UUUUUUUU-XXXX".
+
+**Fees**
+
+`fee` = 0x100000/1000000000.
+From the retrieved amount 100/2^12 % is deducted (0.0244%).
+
+**Returns**
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"retrieve_funds","address":"0002-00000001-XXXX"}') | ./esc
+
+### send_again
+
+Send (resend) a raw transaction.
+
+**Parameters**
+
+* `data` full transaction data as hexadecimal string.
 
 **Fees**
 
@@ -557,81 +641,209 @@ The fees of the original transaction apply.
 The resubmission process implies that the original transaction was not received or accepted by the network so the total fees remain unchanged.
 
 **Returns**
-`Object` , 
+
+Returns the results as expected from the original transaction.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"send_again","data":"05010000000000010000004A3CC9580200020000000000204E0000000000000300000000003075000000000000521B9E6932FD4973EC8364662B898249635C777BB0AA801F7DA5E9423C920EAECC39AD7B519FF6C6D27E43B9B294C0504816CE20735F11E9D8A252CF8A686806"}') | ./esc
+
 ### send_one
-send payment to one destination
+
+Send payment to one destination account.
+Payments to account managed by a different node are more expensive.
+
 **Parameters**
-none
+
+* `address` destination account id in the standard format "NNNN-UUUUUUUU-XXXX".
+* `amount` in `ESC`.
+* `message` a 32 bytes long message in hexadecimal format [optional].
+
+**Fees**
+
+Fee for (local) transaction within a node is:
+`fee` = (0x1000+(`amount`)>>13)/1000000000
+
+Fee for (remote) transaction to a different node is:
+`fee` = (0x1000+2*(`amount`)>>13)/1000000000
+
+The transaction has a fixed part plus approximately 0.0122% for local transaction or plus approximately 0.0244% for remote transaction.
+
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"send_one","address":"0003-00000000-XXXX","amount":2.1,"message":"000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F"}') | ./esc
+
 ### send_many
-send payment to many destinations
+
+Send payment to many destinations.
+Payments to account managed by a different node are more expensive.
+The transaction is cheaper than executing multiple `send_one` transactions but does not have a `message` field.
+
 **Parameters**
-none
+
+* `wires` json array with key value pairs.
+keys are destination accounts in standard account address format and values are amounts to be wired in `ESC`.
+
+**Fees**
+
+Fixed fee for the transaction:
+`fixed_fee` = 0x1000/1000000000
+
+Fee for each (local) wire within a node is:
+`local_fee` = ((`wire.amount`)>>13)/1000000000
+
+Fee for each (remote) wire to a different node is:
+`remote_fee` = (2*(`wire.amount`)>>13)/1000000000
+
+The transaction has a fixed part (0x1000/10^9) plus approximately 0.0122% for each local wire and approximately 0.0244% for each remote wire.
+
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"send_many","wires":{"0002-00000000-XXXX":20000.0,"0003-00000000-XXXX":0.003}}') | ./esc
+
 ### set_account_status
-set status bits of a user account
+
+Set status bits of a user account.
+Any user is authorised to change the second, the third and the fourth status bits of another account in the same node.
+The first status bit is reserved and indicates a deleted account.
+Other bits can be changed only by the owner of the destination account or the administrator of the node.
+Changes of user status bits on remote nodes are not allowed.
+
 **Parameters**
-none
+
+* `address` destination account id in the standard format "NNNN-UUUUUUUU-XXXX".
+* `status` bits to set as unsigned integer 16 bit.
 
 **Fees**
 
 `fee` = 0x10000/1000000000
 
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '
+{"run":"set_account_status","address":"0001-00000000-XXXX","status":"10"}
+') | ./esc
+
+This transaction will set the 2nd and the 4th bit of the destination account status to 1.
+
 ### set_node_status
-set status bits of a node
+
+Set status bits of a node.
+The node status bits can be changed by the administrator of the node or by the administrator of a VIP node.
+First 3 bits are reserved and can not be changed using this transaction.
+The administrator of a node can change bits 4-16 of the status of the managed node.
+VIP node administrators can change bits 17-24 of any node.
+The last 8 bits of any node can be changed only if more than 50% of the VIP node administrators send the node status change transaction in one block. The 50% minimum is required for any of the last 8 bits.
+
 **Parameters**
-none
+
+* `node` node id (4 characters)
+* `status` bits to set as unsigned integer 32 bit.
 
 **Fees**
 
 `fee` = 0x10000/1000000000
 
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"set_node_status","node":"0001","status":"8"}') | ./esc
+
+This transaction will set the 4th bit of the destination node status to 1.
+
 ### unset_account_status
-unset status bits of a user account
+
+Unset status bits of a user account.
+Any user is authorised to change the second, the third and the fourth status bits of another account in the same node.
+The first status bit is reserved and indicates a deleted account.
+Other bits can be changed only by the owner of the destination account or the administrator of the node.
+Changes of user status bits on remote nodes are not allowed.
+
 **Parameters**
-none
+
+* `address` destination account id in the standard format "NNNN-UUUUUUUU-XXXX".
+* `status` bits to unset as unsigned integer 16 bit.
 
 **Fees**
 
 `fee` = 0x10000/1000000000
 
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '
+{"run":"unset_account_status","address":"0001-00000000-XXXX","status":"10"}
+') | ./esc
+
+This transaction will set the 2nd and the 4th bit of the destination account status to 0.
+
 ### unset_node_status
-unset status bits of a node
+
+Unset status bits of a node.
+The node status bits can be changed by the administrator of the node or by the administrator of a VIP node.
+First 3 bits are reserved and can not be changed using this transaction.
+The administrator of a node can change bits 4-16 of the status of the managed node.
+VIP node administrators can change bits 17-24 of any node.
+The last 8 bits of any node can be changed only if more than 50% of the VIP node administrators send the node status change transaction in one block. The 50% minimum is required for any of the last 8 bits.
+
 **Parameters**
-none
+
+* `node` node id (4 characters)
+* `status` bits to unset as unsigned integer 32 bit.
 
 **Fees**
 
 `fee` = 0x10000/1000000000
 
 **Returns**
-`Object` , 
+
+On success returns the local [user account object](#user-account-object).
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
 **Example**
-    ls -l
-    echo 1
+
+    (echo '{"run":"get_me"}'; echo '{"run":"unset_node_status","node":"0001","status":"8"}') | ./esc
+
+This transaction will set the 4th bit of the destination node status to 0.
+
