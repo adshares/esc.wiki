@@ -22,7 +22,50 @@ Special format are used for node ids, account ids, and transaction ids.
 
 In case of success `esc` returns json formated objects. In case of error no objects are returned. Currently there is no support for reproting error codes.
 
+Before submission of the transaction to the node some transaction input values are returned:
+* `tx.data` complete transaction byte stream (data) as hexadecimal string.
+* `tx.account_hashin` last account transaction hash used in this transaction as input for signing.
+* `tx.account_hashout` new account transaction hash after signing the new transaction.
+* `tx.deduct` calculated cost of the transaction (deduction from balance).
+* `tx.fee` calculated fee of the transaction (part of `tx.deduct`).
+* `tx.account_msid` current transaction number of the account.
+* `tx.account_public_key` current public key of the account.
+
+Some of the above parameters are returned only for specific methods or n specific cases (for example the publik key is retruned only if there was never a transaction submitted from this account).
+Further processing of the transaction stops if the `drun` switch is set and the transaction is not submitted to the node.
+
+If the transaction was submitted to the node and is scheduled for broadcast on the network, the node returns a transaction identifier:
+* `tx.id` in format 'NNNN:MMMMMMMM:PPPP' (NNNN: node id, MMMMMMMM: node message id, PPPP: position)
+* `tx.node_msid` node message id [integer].
+* `tx.node_mpos` transaction position in message [integer].
+
+If the transaction was successfull the node returns the updated local [user account object](#user-account-object).
+If the transaction requested info about the account the local and the global [user account object](#user-account-object) is returned.
+
 ### User account object
+
+The local account object is the state of the account as seen by the node after committing last transaction.
+The global account object is the state of the account as seen by the network, possible before submission of the transaction. Both objects are handled independently and can differ is the node processed a transaction but the message containing the transaction was not yet created, submitted or processed. Both objects can also differ if there is a transaction from the network (deposit) that was not yet processed and commited in the local database.
+
+Local account object includes following fields:
+* `account.address` account id in the standard format "NNNN-UUUUUUUU-XXXX".
+* `account.node` node id as integer.
+* `account.id` user id of the account.
+* `account.msid` last transaction number (number of submmited transactions + 1).
+* `account.time` time of last transaction in second since epoch (integer).
+* `account.date` time as date string.
+* `account.status` 16 status bits ad integer.
+* `account.paired_node` node of a linked account (account with same public key)
+* `account.paired_id` user id of the linked account.
+* `account.paired_address` address of the cousin account, displayed only if there is a linked account. A linked account info is recorded in this account if a new account was created as result of a request from this account or if an account from a different node requested fund retrieval from this account.
+* `account.local_change` block time of an outgoing transaction request.
+* `account.remote_change` block time of an incomming transaction from a remote host.
+* `account.balance` account balance.
+* `account.public_key` public key of the account.
+* `account.hash` account hash after last outgoing transaction (private blockchain).
+
+Global account objects returns the same parametrs in the `network_account` container.
+In addition a checksum verification result is returned (`checksum`) that can be ignored.
 
 ## Fees
 
@@ -520,7 +563,7 @@ Only validated transactions are stored in local archive.
 
 **Parameters**
 
-* `txid` in format 'BBBB:MMMMMMMM:PPPP' (BBBB: node id, MMMMMMMM: node message id, PPPP: position)
+* `txid` in format 'NNNN:MMMMMMMM:PPPP' (NNNN: node id, MMMMMMMM: node message id, PPPP: position)
 
 **Fees**
 
@@ -529,7 +572,7 @@ This transaction is not sent to the network, so there is no network fee.
 **Returns**
 
 A transaction object is returned.
-* `network_tx.id` transaction id in format 'BBBB:MMMMMMMM:PPPP'
+* `network_tx.id` transaction id in format 'NNNN:MMMMMMMM:PPPP'
 * `network_tx.block_id` block id
 * `network_tx.node_id` node id
 * `network_tx.node_msid` node message id
