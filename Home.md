@@ -84,6 +84,12 @@ The minimum fee is 0x1000 nano ESC.
 Broadcast transactions have a variable fee part proportional to the length of the broadcasted data string.
 Wire transfer transactions have a variable fee proportional to the transferred amount.
 
+## Examples
+
+All examples start with the [get_me](#get_me) method call.
+This call is needed for `esc` to load the lates account data (the account hash) to correctly sign the next transaction.
+This call is not needed if the account hash is provided as command line option or is set in the settings.cfg file.
+
 ## Methods
 
 Methods are defined using the `run` input parameter.
