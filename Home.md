@@ -34,7 +34,7 @@ Configuration [command_line + config_file]:
 
 Input should be provided in json format (other available input options are obsolete, incomplete and depreciated).
 The input for a single transaction should be in a single line (this can be overwritten by startup settings).
-Multiple input lines will be interpreted as independend method calls.
+Multiple input lines will be interpreted as independent method calls.
 The main input parameter (`run`) is the definition of the requested transaction method.
 
 Example: `"run" : "get_me"`
@@ -44,7 +44,7 @@ Binary input data must be provided in hexadecimal format without leading '0x' an
 Example: `"pkey" : "2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"`
 
 Integer values (for example amount of coins) must be provided in decimal format.
-Time values must be provided in seconds since the beginnig of current epoch.
+Time values must be provided in seconds since the beginning of current epoch.
 Special formats are used for node ids, account addresses, and transaction ids.
 
 Example:
@@ -54,7 +54,7 @@ Example:
 
 ## Return values
 
-In case of success `esc` returns json formated objects. In case of error no objects are returned. Currently there is no support for reproting error codes.
+In case of success `esc` returns json formatted objects. In case of error no objects are returned. Currently there is no support for reporting error codes.
 
 Before submission of the transaction to the node some transaction input values are returned:
 * `tx.data` complete transaction byte stream (data) as hexadecimal string.
@@ -65,29 +65,29 @@ Before submission of the transaction to the node some transaction input values a
 * `tx.account_msid` current transaction number of the account.
 * `tx.account_public_key` current public key of the account.
 
-Some of the above parameters are returned only for specific methods or n specific cases (for example the publik key is retruned only if there was never a transaction submitted from this account).
-Further processing of the transaction stops if the `drun` switch is set and the transaction is not submitted to the node.
+Some of the above parameters are returned only for specific methods or n specific cases (for example the public key is returned only if there was never a transaction submitted from this account).
+Further processing of the transaction stops if the `--dry-run` switch is set and the transaction is not submitted to the node.
 
 If the transaction was submitted to the node and is scheduled for broadcast on the network, the node returns a transaction identifier:
 * `tx.id` in format 'NNNN:MMMMMMMM:PPPP' (NNNN: node id, MMMMMMMM: node message id, PPPP: position)
 * `tx.node_msid` node message id [integer].
 * `tx.node_mpos` transaction position in message [integer].
 
-If the transaction was successfull the node returns the updated local [user account object](#user-account-object).
+If the transaction was successful the node returns the updated local [user account object](#user-account-object).
 If the transaction requested info about the account the local and the global [user account object](#user-account-object) is returned.
 
-Currenty node id and account id are often returned as integer, while fixed length hexadecimal format is used as input. This will be changed in the future to have consistant fixed length hexadecimal representation also in the output.
+Currently node id and account id are often returned as integer, while fixed length hexadecimal format is used as input. This will be changed in the future to have consistent fixed length hexadecimal representation also in the output.
 
 ### User account object
 
 The local account object is the state of the account as seen by the node after committing last transaction.
-The global account object is the state of the account as seen by the network, possible before submission of the transaction. Both objects are handled independently and can differ is the node processed a transaction but the message containing the transaction was not yet created, submitted or processed. Both objects can also differ if there is a transaction from the network (deposit) that was not yet processed and commited in the local database.
+The global account object is the state of the account as seen by the network, possible before submission of the transaction. Both objects are handled independently and can differ is the node processed a transaction but the message containing the transaction was not yet created, submitted or processed. Both objects can also differ if there is a transaction from the network (deposit) that was not yet processed and committed in the local database.
 
 Local account object includes following fields:
 * `account.address` account id in the standard format "NNNN-UUUUUUUU-XXXX".
 * `account.node` node id as integer.
 * `account.id` user id of the account.
-* `account.msid` last transaction number (number of submmited transactions + 1).
+* `account.msid` last transaction number (number of submitted transactions + 1).
 * `account.time` time of last transaction in second since epoch (integer).
 * `account.date` time as date string.
 * `account.status` 16 status bits ad integer.
@@ -95,12 +95,12 @@ Local account object includes following fields:
 * `account.paired_id` user id of the linked account.
 * `account.paired_address` address of the cousin account, displayed only if there is a linked account. A linked account info is recorded in this account if a new account was created as result of a request from this account or if an account from a different node requested fund retrieval from this account.
 * `account.local_change` block time of an outgoing transaction request.
-* `account.remote_change` block time of an incomming transaction from a remote host.
+* `account.remote_change` block time of an incoming transaction from a remote host.
 * `account.balance` account balance.
 * `account.public_key` public key of the account.
-* `account.hash` account hash after last outgoing transaction (private blockchain).
+* `account.hash` account hash after last outgoing transaction (private block-chain).
 
-Global account objects returns the same parametrs in the `network_account` container.
+Global account objects returns the same parameters in the `network_account` container.
 In addition a checksum verification result is returned (`checksum`) that can be ignored.
 
 ## Fees
@@ -114,7 +114,7 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 ## Examples
 
 All examples start with the [get_me](#get_me) method call.
-This call is needed for `esc` to load the lates account data (the account hash) to correctly sign the next transaction.
+This call is needed for `esc` to load the latest account data (the account hash) to correctly sign the next transaction.
 This call is not needed if the account hash is provided as command line option or is set in the settings.cfg file.
 
 ## Methods
@@ -204,7 +204,7 @@ On success returns the updated local [user account object](#user-account-object)
 ### change_node_key
 
 Change public key of the node I manage.
-After broadcast of this transaction to the newtwork the node will look for a new matching private key in the key file of the node (`key/key.txt`).
+After broadcast of this transaction to the network the node will look for a new matching private key in the key file of the node (`key/key.txt`).
 If the key is found, the node will continue signing future messages with the new key. If the key is not found the transaction is rejected.
 Node key changes are expensive and complicated procedures that modify core parameters of the network. It is advised to do this rarely.
 If the `node` parameter is provided, the transactions attempts to set a new key for a remote double-spend node.
@@ -237,9 +237,9 @@ No errors specific to this method are returned by `esc`.
 Create new user account.
 If no `node` parameter is provided or `node` is "0000" the node will assume I request a new local account managed by the same node.
 If the `node` parameter us not "0000" and not equal to the local node id, the node will assume that I request the creation of an account by a remote node (remote account).
-Local account creation requests are cheaper and are processed emidiately by the node (accepted or rejected).
+Local account creation requests are cheaper and are processed immediately by the node (accepted or rejected).
 In case of success the node will modify the local account and modify the paired account id.
-Remote account creation requests are expensive and the success of the process depends on the responce of the remote node.
+Remote account creation requests are expensive and the success of the process depends on the response of the remote node.
 The result of the process will be stored in my log kept by my node.
 The logs need to be examined to extract the new account id created by the remote node.
 In both cases (local and remote) the new account will have the same public key as the original account.
@@ -260,7 +260,7 @@ For remote accounts the fee is much larger:
 
 In addition to the fees the "minimum account creation balance" (0x10000000) is deducted from the sending account and credited to the new account.
 In case of failure the balance is returned to the sending account.
-In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node failes to accept the request within the same block period.
+In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node fails to accept the request within the same block period.
 
 **Returns**
 
@@ -324,8 +324,8 @@ This transaction is not sent to the network, so there is no network fee.
 **Returns**
 
 On success returns the local and the global [user account object](#user-account-object).
-The local version of the object represents the status of the object after commiting all transactions submitted to the node.
-The global version of the object represents the status of the object after processing messages avaialble on the network.
+The local version of the object represents the status of the object after committing all transactions submitted to the node.
+The global version of the object represents the status of the object after processing messages available on the network.
 Both objects may differ if local transactions submitted from the account are not yet processed by the network or if there are transactions generated by the network (for example remote account creation or dividend payments) that have not yet been fully processed by the local node (local office).
 
 **Errors**
@@ -342,16 +342,16 @@ Download, process and store a range of block headers in local archive.
 While downloading, the blocks signatures are validated.
 Changes in the VIP public keys are also validated and recorded.
 Block headers are stored in 'blk/'. VIP keys are stored in 'vip/'.
-Local block header ('blk/') repository containes only hashes of blocks validated by confirming the correctes of the signing signature sequence.
-The repository will grow approximatelly only by 32 bytes with every new block and, due to its small size, should fit on a mobile device.
+Local block header ('blk/') repository contains only hashes of blocks validated by confirming the correctness of the signing signature sequence.
+The repository will grow approximately only by 32 bytes with every new block and, due to its small size, should fit on a mobile device.
 
 **Parameters**
 
 * `from` first block time in seconds since epoch as decimal number [optional].
-If parameter is missing `esc` will request the download starting after the last localy storred block header.
+If parameter is missing `esc` will request the download starting after the last locally stored block header.
 If local block header repository is empty 0 will be passed to the node and the node will set this parameter to the time of the first block it knows.
 * `to` block time of the last block to download, in seconds since epoch as decimal number [optional].
-If parameter is missing the node will send all blocks from the starting block untill the last known block on the network.
+If parameter is missing the node will send all blocks from the starting block until the last known block on the network.
 In a single request the node will only return a range of blocks for which the set of VIP keys did not change.
 A second request (transaction call) is needed to download the subsequent range of blocks.
 
@@ -370,7 +370,7 @@ Local block and VIP keys repository is updated.
 
 `esc` will report many communication and validation errors specific for the method.
 
-Comminication errors include:
+Communication errors include:
 * `ERROR, failed to read VIP keys for first hash`
 * `ERROR, failed to read blocks since ...`
 * `ERROR, failed to check ... VIP keys for hash ...`
@@ -397,19 +397,19 @@ In case of error local block archive (block headers) will not be updated.
 
 Display broadcast messages log from a block.
 If no block time is provided the last completed block is assumed.
-The node does not guaranty the completness, consistancy nor order of broadcast messages stored in the log.
+The node does not guaranty the completeness, consistency nor order of broadcast messages stored in the log.
 It is expected that different nodes have different order of broadcast messages in log files.
 It is possible that broadcast messages are duplicated or copies of them are in different log files on different nodes.
 The node guaranties that at least one copy of the broadcast message is in the log file of the block in which the broadcast message is included.
 Logs from older blocks are expected to remain unchanged on a node, unless the node will resync these blocks again.
 
-`esc` keeps a local archive of broadcact message log files in the 'bro/' directory. `esc` will automatically request missing log files from the node.
-If the downloaded log file is from an incompleted block the log file willl not be saved in local archive.
+`esc` keeps a local archive of broadcast message log files in the 'bro/' directory. `esc` will automatically request missing log files from the node.
+If the downloaded log file is from an uncompleted block the log file will not be saved in local archive.
 
 **Parameters**
 
 * `from` block time in seconds since epoch as decimal number [optional].
-If block time is not provided (is equall zero) the node will return the log file from the last commited block.
+If block time is not provided (is equal zero) the node will return the log file from the last committed block.
 It is expected that this log file will not change in the future on this node, unless the node will resync the block again.
 
 **Fees**
@@ -426,7 +426,7 @@ The method returns info about the log file:
 * `block_time` time of the block in seconds since epoch
 * `block_time_hex` time of the block in seconds since epoch in hexadecimal format, compatible with filename format in 'bro/' archive directory
 
-The method retunrs info about the broadcast transactions in the log file. The transactions are storred in the json `blocktree` array and contain:
+The method returns info about the broadcast transactions in the log file. The transactions are stored in the json `blocktree` array and contain:
 * `block_time` block time of the transaction in seconds (integer)
 * `block_time` block time of the transaction as date string
 * `node` node of the sender (integer)
@@ -457,7 +457,7 @@ No errors specific to this method are returned by `esc`.
 
 ### get_log
 
-Download and store my transaction log. The log includes incomming and outgoing transactions.
+Download and store my transaction log. The log includes incoming and outgoing transactions.
 With every `get_log` method call `esc` will read the local log archive of the user to load the time of the latest downloaded log entry.
 `esc` will then request from the node log entries not earlier than the time loaded from the archive.
 Downloaded entries will be checked for duplicates and appended to the local archive.
@@ -469,7 +469,7 @@ However log entries that are younger than 0x800 blocks (MAX_LOG_AGE) will not be
 **Parameters**
 
 * `from` earliest time of the log entry in seconds since epoch as decimal number [optional].
-If time is not provided (is equall zero) the full log will be returned.
+If time is not provided (is equal zero) the full log will be returned.
 
 **Fees**
 
@@ -477,7 +477,7 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
 
-The transaction log will be returned in the jason array `log`.
+The transaction log will be returned in the json array `log`.
 Each transaction can have following fields:
 * `time` time, the log entry was created by the server, in seconds since epoch
 * `date` time as date string
@@ -488,9 +488,9 @@ Each transaction can have following fields:
 * `type` transaction type (method) as string (without status bits)
 
 Depending on the type of transaction entry different additional parameters are provided.
-The list below is groupped by types.
+The list below is grouped by types.
 
-The following transactions are incomming transactions initiated by the network:
+The following transactions are incoming transactions initiated by the network:
 
 `node_started` with error 0x4000:
 * `account.error` always equal 'logerror'
@@ -526,20 +526,20 @@ Info about my account is returned at node start
 * `node` node sending the message
 * `node_msid` node message id of the message
 * `profit_fee` fees on local transactions (if my node's message)
-* `profit_div` fees on account maintanance (if my node's message)
+* `profit_div` fees on account maintenance (if my node's message)
 
-`bank_profit` from network transactions and maintanance at block end
+`bank_profit` from network transactions and maintenance at block end
 * `profit` profit for the node
 * `node_block` block time of accounting (in seconds)
-* `profit_div` fees on account maintanance
+* `profit_div` fees on account maintenance
 * `profit_usr` fees on remote user account creation
 * `profit_get` fees on retrieve_funds transactions
 * `fee` bank fee on number of accounts
 
 `account_created` remote account creation request response
-* `node` node cerating the account
+* `node` node creating the account
 * `node_block` block time (in seconds)
-if successfull
+if successful
 * `account` user id of the new account
 * `address` of the new account
 * `request` failed|accepted|late
@@ -563,10 +563,10 @@ For some transaction some fields are not available.
 
 * `node` node id of the sender or receiver (as integer)
 * `account` user id of the sender or receiver
-* `address` accuont address of the sender or receiver
+* `address` account address of the sender or receiver
 * `node_block` block time of the transaction
 * `node_msid` mode message id of the transaction
-* `account_msid` trasaction id of the sender
+* `account_msid` transaction id of the sender
 * `amount` amount transferred
 * `sender_fee` fee paid
 * `message` message info as 32 byte hexadecimal string 
@@ -578,13 +578,13 @@ For some transaction some fields are not available.
 * `sender_public_key_prefix_6` first 6 bytes of sender public key
 * `sender_status` status bits of the sending account
 * `inout` in|out
- * in: incomming transaction
+ * in: incoming transaction
  * out: outgoing transaction
 * `id` id of the transaction
 
 **Errors**
 
-* `ERROR reading log length` failed to comminucate with the node, fatal.
+* `ERROR reading log length` failed to communicate with the node, fatal.
 * `ERROR reading log` failed to read the log after reading log length, fatal.
 * `No new log entries` is reported if no log entries with time not earlier than provided were downloaded from the node
 
@@ -601,7 +601,7 @@ Returns info about my account.
 
 Get info about a single transaction.
 The transaction info is loaded from local archive or downloaded from the node if missing.
-The transaction is verified by validating the hash path and comaring the result with the block hash stored in local archive.
+The transaction is verified by validating the hash path and comparing the result with the block hash stored in local archive.
 If the block hash is missing from the archive the transaction can not be validated and an error is returned.
 Update local block hash archive to resolve this problem ([get_blocks](#get_blocks));
 Only validated transactions are stored in local archive.
@@ -637,11 +637,11 @@ A transaction object is returned.
 * `network_tx.message` transaction memo (32 byte message)
 * `network_tx.signature` transaction signature
 
-For some transaction type the meaning of the reported fileds (abank, auser, amsid, ttime, bbank, buser, amount, message) can differ.
+For some transaction type the meaning of the reported fields (abank, auser, amsid, ttime, bbank, buser, amount, message) can differ.
 
 **Errors**
 
-* `ERROR, failed to read transaction path for txid ...` comunication error, fatal.
+* `ERROR, failed to read transaction path for txid ...` communication error, fatal.
 * `ERROR, got empty block for txid ...` missing transaction data, fatal.
 * `ERROR, got wrong transaction ...` wrong transaction data, fatal.
 * `ERROR, failed to load hash for block ...` missing block info in local archive. The requested transaction can not be verified because it is included in a block that is not stored in local block archive. Local archive should be updated to fix this problem. See: [get_blocks](#get_blocks).
@@ -689,9 +689,9 @@ The public key of the account on the remote node must match the key of my accoun
 This method must be called 2 times to retrieve funds.
 The remote account must be silent for 256 blocks before executing the first transaction (initiation).
 Another 256 blocks must pass after initiation to finally retrieve the funds with the second call.
-All funds from the remote account will be transfered.
+All funds from the remote account will be transferred.
 This method does not require the intervention of the remote node.
-This method is usefull in case of node failur or dispute with the node.
+This method is useful in case of node failure or dispute with the node.
 
 **Parameters**
 
@@ -807,7 +807,7 @@ No errors specific to this method are returned by `esc`.
 ### set_account_status
 
 Set status bits of a user account.
-Any user is authorised to change the second, the third and the fourth status bits of another account in the same node.
+Any user is authorized to change the second, the third and the fourth status bits of another account in the same node.
 The first status bit is reserved and indicates a deleted account.
 Other bits can be changed only by the owner of the destination account or the administrator of the node.
 Changes of user status bits on remote nodes are not allowed.
@@ -872,7 +872,7 @@ This transaction will set the 4th bit of the destination node status to 1.
 ### unset_account_status
 
 Unset status bits of a user account.
-Any user is authorised to change the second, the third and the fourth status bits of another account in the same node.
+Any user is authorized to change the second, the third and the fourth status bits of another account in the same node.
 The first status bit is reserved and indicates a deleted account.
 Other bits can be changed only by the owner of the destination account or the administrator of the node.
 Changes of user status bits on remote nodes are not allowed.
