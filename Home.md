@@ -3,6 +3,33 @@
 
 This document describes the format of the communication with the ESC wallet program (`esc`).
 
+## Command line parameters and config file options
+
+Run `esc -h` to get the list of command line options and config file parameters.
+The default config file is settings.cfg.
+
+```
+> ./esc -h
+Generic options:
+  -v [ --version ]      print version string
+  -h [ --help ]         produce help message
+
+Configuration [command_line + config_file]:
+  -P [ --port ] arg (=9080)      node port (for clients)
+  -H [ --host ] arg (=127.0.0.1) node hostname or ip
+  -A [ --address ] arg           address (don't use with --bank, --user)
+  -b [ --bank ] arg              node id (don't use with --addr)
+  -u [ --user ] arg              user id (don't use with --addr)
+  -i [ --msid ] arg              last message id
+  -n [ --nice ] arg (=1)         request pretty json
+  -o [ --olog ] arg (=1)         log submitted transactions
+  -d [ --dry-run ] arg (=0)      dry run (do not submit to network)
+  -x [ --hash ] arg              last hash [64chars in hext format / 32bytes]
+  -s [ --secret ] arg            passphrase or private key [64chars in hext 
+                                 format / 32bytes]
+  -e [ --exec ] arg              command to execute
+```
+
 ## Input values
 
 Input should be provided in json format (other available input options are obsolete, incomplete and depreciated).
