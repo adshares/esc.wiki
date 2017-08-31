@@ -1,22 +1,29 @@
 # ESC API
 ---
 
+This document describes the format of the communication with the ESC wallet program (`esc`).
+
 ## Input values
 
-Input must be provided in json format.
+Input should be provided in json format (other available input options are obsolete, incomplete and depreciated).
 The input for a single transaction should be in a single line (this can be overwritten by startup settings).
-Multiple input lines will be interpreted as multiple independend method calls.
-The main input is the definition of the requested transaction method. The method is defined using the `run` parameter.
+Multiple input lines will be interpreted as independend method calls.
+The main input parameter (`run`) is the definition of the requested transaction method.
 
 Example: `"run" : "get_me"`
 
-General input data must be provided in hexadecimal format without leading '0x' and with even number of characters (hexadecimal digids)
+Binary input data must be provided in hexadecimal format without leading '0x' and with even number of characters (hexadecimal digids)
 
 Example: `"pkey" : "2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"`
 
 Integer values (for example amount of coins) must be provided in decimal format.
 Time values must be provided in seconds since the beginnig of current epoch.
-Special format are used for node ids, account ids, and transaction ids.
+Special formats are used for node ids, account addresses, and transaction ids.
+
+Example:
+* `node` : "00FF" (4 hexadecimal chcracters)
+* `address` : "00FF-0AB01234-XXXX" (16 hexadecimal character separate with 2 '-', 'XXXX' allowed as last string)
+* `txid` : "00FF:000000AB:000C" (16 hexadecimal characters separated by 2 ':')
 
 ## Return values
 
@@ -42,6 +49,8 @@ If the transaction was submitted to the node and is scheduled for broadcast on t
 If the transaction was successfull the node returns the updated local [user account object](#user-account-object).
 If the transaction requested info about the account the local and the global [user account object](#user-account-object) is returned.
 
+Currenty node id and account id are often returned as integer, while fixed length hexadecimal format is used as input. This will be changed in the future to have consistant fixed length hexadecimal representation also in the output.
+
 ### User account object
 
 The local account object is the state of the account as seen by the node after committing last transaction.
@@ -55,7 +64,7 @@ Local account object includes following fields:
 * `account.time` time of last transaction in second since epoch (integer).
 * `account.date` time as date string.
 * `account.status` 16 status bits ad integer.
-* `account.paired_node` node of a linked account (account with same public key)
+* `account.paired_node` node of a linked account (account with same public key) as integer
 * `account.paired_id` user id of the linked account.
 * `account.paired_address` address of the cousin account, displayed only if there is a linked account. A linked account info is recorded in this account if a new account was created as result of a request from this account or if an account from a different node requested fund retrieval from this account.
 * `account.local_change` block time of an outgoing transaction request.
@@ -69,7 +78,11 @@ In addition a checksum verification result is returned (`checksum`) that can be 
 
 ## Fees
 
-Fees are expressed in ESC (the main ESC network token).
+Fees are expressed in nano ESC = 0.000000001 ESC (the main ESC network token).
+Most transaction have a fixed fee.
+The minimum fee is 0x1000 nano ESC.
+Broadcast transactions have a variable fee part proportional to the length of the broadcasted data string.
+Wire transfer transactions have a variable fee proportional to the transferred amount.
 
 ## Methods
 
@@ -104,14 +117,13 @@ name | description
 
 Broadcast a message on the network.
 
-
 **Parameters**
 
 * `message` hexadecimal string (without leading '0x', with even number of character)
 
 **Fees**
 
-`fee` = (0x1000+0x10000*(`string_length`))/1000000000
+`fee` = (0x1000 + 0x10000 * (`string_length`))
 
 Fee depends on the length of the broadcasted string (string_length).
 
@@ -142,7 +154,7 @@ The signature is not verified by `escd`.
 
 **Fees**
 
-`fee` = 0x1000/1000000000
+`fee` = 0x1000
 
 **Returns**
 
@@ -172,7 +184,7 @@ Only the master VIP node has the right to do this and only keys of double-spend 
 
 **Fees**
 
-`fee` = 0x10000000/1000000000
+`fee` = 0x10000000
 
 **Returns**
 
@@ -207,13 +219,13 @@ In both cases (local and remote) the new account will have the same public key a
 
 For local accounts the fee is small:
 
-`fee` = 0x1000/1000000000
+`fee` = 0x1000
 
 For remote accounts the fee is much larger:
 
-`fee` = 0x100000/1000000000
+`fee` = 0x100000
 
-In addition to the fees the "minimum account creation balance" (0x10000000/1000000000) is deducted from the sending account and credited to the new account.
+In addition to the fees the "minimum account creation balance" (0x10000000) is deducted from the sending account and credited to the new account.
 In case of failure the balance is returned to the sending account.
 In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node failes to accept the request within the same block period.
 
@@ -245,7 +257,7 @@ none
 
 **Fees**
 
-`fee` = 0x10000000/1000000000
+`fee` = 0x10000000
 
 **Returns**
 
@@ -266,9 +278,9 @@ get account info by address.
 **Parameters**
 
 * `address` account id in the standard format "NNNN-UUUUUUUU-XXXX" [optional].
-"NNNN" indicates the node id (hexadecimal string).
-"UUUUUUUU" is the id of the user account (hexadecimal string).
-"XXXX" is the account address checksum. If the checksum is not known the string "XXXX" can be used.
+"NNNN" indicates the node id (4 hexadecimal characters).
+"UUUUUUUU" is the id of the user account (8 hexadecimal characters).
+"XXXX" is the account address checksum (4 hexadecimal characters). If the checksum is not known the string "XXXX" can be used.
 
 If account address is not provided, my account is returned.
 
@@ -375,20 +387,20 @@ This transaction is not sent to the network, so there is no network fee.
 
 The method returns info about the log file:
 * `log_file` archive|new|pending
-  archive: reporting previously reported broadcast log
-  new: reporting new broadcast log
-  pending: reported broadcast log is not final
+ * archive: reporting previously reported broadcast log
+ * new: reporting new broadcast log
+ * pending: reported broadcast log is not final
 * `block_time` time of the block in seconds since epoch
 * `block_time_hex` time of the block in seconds since epoch in hexadecimal format, compatible with filename format in 'bro/' archive directory
 
 The method retunrs info about the broadcast transactions in the log file. The transactions are storred in the json `blocktree` array and contain:
-* `block_time` block time of the transaction in seconds
+* `block_time` block time of the transaction in seconds (integer)
 * `block_time` block time of the transaction as date string
-* `node` node of the sender
-* `account` account id of the sender
-* `address` account address of the sender
-* `account_msid` message id of the sender
-* `time` time of the transaction in seconds
+* `node` node of the sender (integer)
+* `account` account id of the sender (integer)
+* `address` account address of the sender (address format)
+* `account_msid` message id of the sender (integer)
+* `time` time of the transaction in seconds (integer)
 * `date` time of the transaction ad date string
 * `message` broadcasted message in hexadecimal format
 * `data` transaction data string in hexadecimal format
@@ -398,7 +410,7 @@ The method retunrs info about the broadcast transactions in the log file. The tr
 * `verify` failed|passed , result of the verification of the signature
 * `node_msid` node message id of the message
 * `node_mpos` position of the broadcast transaction in message
-* `id` id of the transaction
+* `id` id of the transaction (transaction id format)
 
 If the supplied block time is in an unknown, future block the node will return an empty broadcast log file.
 
@@ -437,8 +449,8 @@ Each transaction can have following fields:
 * `time` time, the log entry was created by the server, in seconds since epoch
 * `date` time as date string
 * `type_no` transaction type (method) as integer including status bits. Currently 2 bits are OR'ed to transaction number:
-  0x4000 indicating log error (restart of the node with forced resync of older blocks),
-  0x8000 indicating transaction originating from the network
+ * 0x4000 indicating log error (restart of the node with forced resync of older blocks),
+ * 0x8000 indicating transaction originating from the network
 * `confirmed` placeholder, always equal 1, depreciated
 * `type` transaction type (method) as string (without status bits)
 
@@ -498,19 +510,19 @@ if successfull
 * `account` user id of the new account
 * `address` of the new account
 * `request` failed|accepted|late
-  failed: node did not create the account 
-  accepted: node created the account
-  late: node created the account in the next block after account creation request transaction
-* `amount` amount returned on failure (0 or 0x10000000/1000000000 (USER_MIN_MASS))
+ * failed: node did not create the account 
+ * accepted: node created the account
+ * late: node created the account in the next block after account creation request transaction
+* `amount` amount returned on failure (0 or 0x10000000 (`USER_MIN_MASS`))
 * `public_key` public key of the new account (hexadecimal)
 
 `create_node` create node request response
 * `node_block` block time (in seconds)
 * `node` id of the created node
 * `request` accepted|failed
-  accepted: node created
-  failed: node creation failed
-* `amount` amount returned on failure (0 or 0x1000000000/1000000000 (BANK_MIN_TMASS))
+ * accepted: node created
+ * failed: node creation failed
+* `amount` amount returned on failure (0 or 0x1000000000 (`BANK_MIN_TMASS`))
 
 The remaining transactions were initiated by users.
 The list of returned fields includes those listed below.
@@ -533,8 +545,8 @@ For some transaction some fields are not available.
 * `sender_public_key_prefix_6` first 6 bytes of sender public key
 * `sender_status` status bits of the sending account
 * `inout` in|out
-  in: incomming transaction
-  out: outgoing transaction
+ * in: incomming transaction
+ * out: outgoing transaction
 * `id` id of the transaction
 
 **Errors**
@@ -599,8 +611,7 @@ For some transaction type the meaning of the reported fileds (abank, auser, amsi
 * `ERROR, failed to read transaction path for txid ...` comunication error, fatal.
 * `ERROR, got empty block for txid ...` missing transaction data, fatal.
 * `ERROR, got wrong transaction ...` wrong transaction data, fatal.
-* `ERROR, failed to load hash for block ...` missing block info in local archive.
-  The requested transaction can not be verified because it is included in a block that is not stored in local block archive. Local archive should be updated to fix this problem. See: [get_blocks](#get_blocks).
+* `ERROR, failed to load hash for block ...` missing block info in local archive. The requested transaction can not be verified because it is included in a block that is not stored in local block archive. Local archive should be updated to fix this problem. See: [get_blocks](#get_blocks).
 * `ERROR, failed to confirm first hash for txid ...` wrong transaction data, incorrect (first) hash, fatal.
 * `ERROR, failed to confirm nowhash for txid ...` wrong transaction data, incorrect hash tree, fatal.
 * `ERROR opening txs/...` error opening transaction archive file. Transaction will not be archived.
@@ -655,7 +666,7 @@ This method is usefull in case of node failur or dispute with the node.
 
 **Fees**
 
-`fee` = 0x100000/1000000000.
+`fee` = 0x100000
 From the retrieved amount 100/2^12 % is deducted (0.0244%).
 
 **Returns**
@@ -705,10 +716,10 @@ Payments to account managed by a different node are more expensive.
 **Fees**
 
 Fee for (local) transaction within a node is:
-`fee` = (0x1000+(`amount`)>>13)/1000000000
+`fee` = 0x1000 + (`amount`) >> 13
 
 Fee for (remote) transaction to a different node is:
-`fee` = (0x1000+2*(`amount`)>>13)/1000000000
+`fee` = 0x1000 + 2 * (`amount`) >> 13
 
 The transaction has a fixed part plus approximately 0.0122% for local transaction or plus approximately 0.0244% for remote transaction.
 
@@ -738,13 +749,13 @@ keys are destination accounts in standard account address format and values are 
 **Fees**
 
 Fixed fee for the transaction:
-`fixed_fee` = 0x1000/1000000000
+`fixed_fee` = 0x1000
 
 Fee for each (local) wire within a node is:
-`local_fee` = ((`wire.amount`)>>13)/1000000000
+`local_fee` = 0x100 + (`wire.amount`) >> 13
 
 Fee for each (remote) wire to a different node is:
-`remote_fee` = (2*(`wire.amount`)>>13)/1000000000
+`remote_fee` = 0x100 + 2 * (`wire.amount`) >> 13
 
 The transaction has a fixed part (0x1000/10^9) plus approximately 0.0122% for each local wire and approximately 0.0244% for each remote wire.
 
@@ -775,7 +786,7 @@ Changes of user status bits on remote nodes are not allowed.
 
 **Fees**
 
-`fee` = 0x10000/1000000000
+`fee` = 0x10000
 
 **Returns**
 
@@ -809,7 +820,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Fees**
 
-`fee` = 0x10000/1000000000
+`fee` = 0x10000
 
 **Returns**
 
@@ -840,7 +851,7 @@ Changes of user status bits on remote nodes are not allowed.
 
 **Fees**
 
-`fee` = 0x10000/1000000000
+`fee` = 0x10000
 
 **Returns**
 
@@ -874,7 +885,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Fees**
 
-`fee` = 0x10000/1000000000
+`fee` = 0x10000
 
 **Returns**
 
@@ -889,4 +900,3 @@ No errors specific to this method are returned by `esc`.
     (echo '{"run":"get_me"}'; echo '{"run":"unset_node_status","node":"0001","status":"8"}') | ./esc
 
 This transaction will set the 4th bit of the destination node status to 0.
-
