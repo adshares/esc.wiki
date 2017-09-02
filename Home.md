@@ -126,8 +126,8 @@ name | description
 [broadcast](#broadcast) | broadcast a message on the network
 [change_account_key](#change_account_key) | change public key of my account
 [change_node_key](#change_node_key) | change public key of a node
-[create_account](#create_account_key) | create new user account
-[create_node](#create_node_key) | create new node
+[create_account](#create_account) | create new user account
+[create_node](#create_node) | create new node
 [get_account](#get_account) | get account info by address
 [get_blocks](#get_blocks) | download and store block headers
 [get_broadcast](#get_broadcast) | download broadcast messages
