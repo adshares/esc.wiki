@@ -838,6 +838,7 @@ This transaction is not sent to the network, so there is no network fee.
 * `time` time of the message as integer
 * `length` length of the message in bytes
 * `hash` hash of the message
+* `network_txs.id` transaction id in format 'NNNN:MMMMMMMM:PPPP'
 * `network_txs.type` transaction type (method)
 * `network_txs.abank` sender node id
 * `network_txs.auser` sender user id
