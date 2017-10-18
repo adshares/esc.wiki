@@ -18,16 +18,15 @@ Configuration [command_line + config_file]:
   -P [ --port ] arg (=9080)      node port (for clients)
   -H [ --host ] arg (=127.0.0.1) node hostname or ip
   -A [ --address ] arg           address (don't use with --bank, --user)
-  -b [ --bank ] arg              node id (don't use with --addr)
-  -u [ --user ] arg              user id (don't use with --addr)
+  -b [ --bank ] arg              node id (don't use with --address)
+  -u [ --user ] arg              user id (don't use with --address)
   -i [ --msid ] arg              last message id
   -n [ --nice ] arg (=1)         request pretty json
-  -o [ --olog ] arg (=1)         log submitted transactions
+  -o [ --olog ] arg (=1)         record submitted transactions in log file
   -d [ --dry-run ] arg (=0)      dry run (do not submit to network)
-  -x [ --hash ] arg              last hash [64chars in hext format / 32bytes]
-  -s [ --secret ] arg            passphrase or private key [64chars in hext 
+  -x [ --hash ] arg              last hash [64chars in hex format / 32bytes]
+  -s [ --secret ] arg            passphrase or private key [64chars in hex 
                                  format / 32bytes]
-  -e [ --exec ] arg              command to execute
 ```
 
 ## Input values
@@ -45,10 +44,9 @@ Example: `"pkey" : "2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F97
 
 Integer values (for example amount of coins) must be provided in decimal format.
 Time values must be provided in seconds since the beginning of current epoch.
-Special formats are used for node ids, account addresses, and transaction ids.
+Special formats are used for account addresses, and transaction ids.
 
 Example:
-* `node` : "00FF" (4 hexadecimal chcracters)
 * `address` : "00FF-0AB01234-XXXX" (16 hexadecimal character separate with 2 '-', 'XXXX' allowed as last string)
 * `txid` : "00FF:000000AB:000C" (16 hexadecimal characters separated by 2 ':')
 
@@ -135,6 +133,11 @@ name | description
 [get_me](#get_me) | get my account info
 [get_transaction](#get_transaction) | get info about a single transaction
 [get_vipkeys](#get_vipkyes) | get list of public keys of VIP nodes
+[get_signatures](#get_signatures) | get signatures of a block
+[get_nodes](#get_nodes) | get list of nodes
+[get_accounts](#get_accounts) | get account of a node
+[get_message_list](#get_message_list) | get list of messages in a block
+[get_message](#get_message) | get message in a block
 [retrieve_funds](#retrieve_funds) | retrieve funds from a remote node
 [send_again](#send_again) | resend a transaction
 [send_one](#send_one) | send payment to one destination
@@ -213,7 +216,7 @@ Only the master VIP node has the right to do this and only keys of double-spend 
 **Parameters**
 
 * `pkey` new public key
-* `node` node id (4 characters) [optional]
+* `node` node id [optional]
 
 **Fees**
 
@@ -230,13 +233,13 @@ No errors specific to this method are returned by `esc`.
 **Example**
 
     (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63"}') | ./esc
-    (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63","node":"000F"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"change_node_key","pkey":"2D1FC97FA56B785E0FDAE5752DE613BAD7FBBB5EBBB46DAEE5DBFA822F976B63","node":"16"}') | ./esc
 
 ### create_account
 
 Create new user account.
-If no `node` parameter is provided or `node` is "0000" the node will assume I request a new local account managed by the same node.
-If the `node` parameter us not "0000" and not equal to the local node id, the node will assume that I request the creation of an account by a remote node (remote account).
+If no `node` parameter is provided or `node` is 0 the node will assume I request a new local account managed by the same node.
+If the `node` parameter us not 0 and not equal to the local node id, the node will assume that I request the creation of an account by a remote node (remote account).
 Local account creation requests are cheaper and are processed immediately by the node (accepted or rejected).
 In case of success the node will modify the local account and modify the paired account id.
 Remote account creation requests are expensive and the success of the process depends on the response of the remote node.
@@ -246,7 +249,7 @@ In both cases (local and remote) the new account will have the same public key a
 
 **Parameters**
 
-* `node` node id (4 characters) [optional]
+* `node` node id [optional]
 
 **Fees**
 
@@ -275,7 +278,7 @@ No errors specific to this method are returned by `esc`.
 **Example**
 
     (echo '{"run":"get_me"}'; echo '{"run":"create_account"}') | ./esc
-    (echo '{"run":"get_me"}'; echo '{"run":"create_account","node":"000F"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"create_account","node":"16"}') | ./esc
 
 ### create_node
 
@@ -428,7 +431,7 @@ The method returns info about the log file:
 
 The method returns info about the broadcast transactions in the log file. The transactions are stored in the json `blocktree` array and contain:
 * `block_time` block time of the transaction in seconds (integer)
-* `block_time` block time of the transaction as date string
+* `block_date` block time of the transaction as date string
 * `node` node of the sender (integer)
 * `account` account id of the sender (integer)
 * `address` account address of the sender (address format)
@@ -682,6 +685,180 @@ This transaction is not sent to the network, so there is no network fee.
 
     (echo '{"run":"get_me"}'; echo '{"run":"get_vipkeys","viphash":"D3FD529F6305F574BA22F3BDF761B4778094CB38958300ACDF21D35BE03BDC4F"}') | ./esc
 
+### get_signatures
+
+Get list of signatures of a block.
+
+**Parameters**
+
+* `block` block time as integer [optional]
+If not provided previous block time will be used (last closed block)
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
+**Returns**
+
+* `signatures.node` node id confirming the block
+* `signatures.signature` signature of the node
+* `fork_signatures.node` node id confirming a different block
+* `fork_signatures.signature` signature of the node
+
+**Errors**
+
+* `ERROR, bad block number ...` node returned different block than requested
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_signatures","block":"1508317920"}') | ./esc
+
+### get_nodes
+
+Get the block header and the list of nodes.
+
+**Parameters**
+
+* `block` block time as integer [optional]
+If not provided previous block time will be used (last closed block)
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
+**Returns**
+
+* `block_nodes.now` block time
+* `block_nodes.msg` number of messages
+* `block_nodes.nod` number of nodes
+* `block_nodes.div` dividend
+* `block_nodes.oldhash` old block hash
+* `block_nodes.minhash` input block hash
+* `block_nodes.msghash` hash of messages
+* `block_nodes.nodhash` hash of nodes
+* `block_nodes.viphash` hash of vip public keys
+* `block_nodes.nowhash` block hash
+* `block_nodes.vok` confirming signatures
+* `block_nodes.vno` forking signatures
+* `block_nodes.vtot` total number of signatures
+* `block_nodes.nodes.pk` public key of the node
+* `block_nodes.nodes.hash` hash of accounts
+* `block_nodes.nodes.msha` hash of last message
+* `block_nodes.nodes.msid` id of last message
+* `block_nodes.nodes.mtim` time of last message
+* `block_nodes.nodes.weight` sum of account balances
+* `block_nodes.nodes.status` status
+* `block_nodes.nodes.users` number of accounts
+* `block_nodes.nodes.port` port number for blockchain messaging
+* `block_nodes.nodes.ipv4` ip of the node as integer
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_nodes","block":"1508317920"}') | ./esc
+
+### get_accounts
+
+Print accounts of a node.
+
+**Parameters**
+
+* `node` id of the node
+* `block` block time as integer [optional]
+If not provided previous block time will be used (last closed block)
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
+**Returns**
+
+* `accounts.` list of accounts in the same format as reported by [get_account](#get_account)
+
+**Errors**
+
+No errors specific to this method are returned by `esc`.
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_accounts","block":"1508317920","node":1}') | ./esc
+
+### get_message_list
+
+Get list of messages in a block.
+
+**Parameters**
+
+* `block` block time as integer [optional]
+If not provided previous block time will be used (last closed block)
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
+**Returns**
+
+* `msghash` hash of messages in the block
+* `messages.node` node id, author of the message
+* `messages.node_msid` message id assigned by the node
+* `messages.hash` hash of the message
+* `msghash_calculated` hash calculated by `esc` returned if different from `msghash`
+* `confirmed` confirmation of the correct hash calculation (yes|no)
+
+**Errors**
+
+* `error_bad_length` node returned data in wrong format
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_message_list","block":"1508317920"}') | ./esc
+
+### get_message
+
+Print message.
+
+**Parameters**
+
+* `node` id of the node
+* `node_msid` message id assigned by node
+* `block` block time as integer [optional]
+If not provided previous block time will be used (last closed block)
+
+**Fees**
+
+This transaction is not sent to the network, so there is no network fee.
+
+**Returns**
+
+* `node` id of the node
+* `node_msid` message id assigned by node
+* `time` time of the message as integer
+* `length` length of the message in bytes
+* `hash` hash of the message
+* `network_txs.type` transaction type (method)
+* `network_txs.abank` sender node id
+* `network_txs.auser` sender user id
+* `network_txs.amsid` sender transaction number
+* `network_txs.ttime` time of the transaction
+* `network_txs.bbank` target node id
+* `network_txs.buser` target user id
+* `network_txs.amount` amount
+* `network_txs.message` transaction memo (32 byte message)
+* `network_txs.signature` transaction signature
+* `network_txs.size` size of the transaction in bytes
+
+**Errors**
+
+* `error_bad_length` node returned data in wrong format
+* `error_parse` error parsing the message
+
+**Example**
+
+    (echo '{"run":"get_me"}'; echo '{"run":"get_message","block":"1508317920","node":1,"node_msid":2}') | ./esc
+
 ### retrieve_funds
 
 Retrieve funds from a remote node.
@@ -848,7 +1025,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Parameters**
 
-* `node` node id (4 characters)
+* `node` node id
 * `status` bits to set as unsigned integer 32 bit.
 
 **Fees**
@@ -865,7 +1042,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"set_node_status","node":"0001","status":"8"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"set_node_status","node":"1","status":"8"}') | ./esc
 
 This transaction will set the 4th bit of the destination node status to 1.
 
@@ -913,7 +1090,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Parameters**
 
-* `node` node id (4 characters)
+* `node` node id
 * `status` bits to unset as unsigned integer 32 bit.
 
 **Fees**
@@ -930,6 +1107,6 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"unset_node_status","node":"0001","status":"8"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"unset_node_status","node":"1","status":"8"}') | ./esc
 
 This transaction will set the 4th bit of the destination node status to 0.
