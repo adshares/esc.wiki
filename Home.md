@@ -134,7 +134,7 @@ name | description
 [get_transaction](#get_transaction) | get info about a single transaction
 [get_vipkeys](#get_vipkyes) | get list of public keys of VIP nodes
 [get_signatures](#get_signatures) | get signatures of a block
-[get_nodes](#get_nodes) | get list of nodes
+[get_block](#get_block) | get block header and list of nodes
 [get_accounts](#get_accounts) | get account of a node
 [get_message_list](#get_message_list) | get list of messages in a block
 [get_message](#get_message) | get message in a block
@@ -700,6 +700,8 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
 
+The function returns array of signatures.
+
 * `signatures.node` node id confirming the block
 * `signatures.signature` signature of the node
 * `fork_signatures.node` node id confirming a different block
@@ -713,7 +715,7 @@ This transaction is not sent to the network, so there is no network fee.
 
     (echo '{"run":"get_me"}'; echo '{"run":"get_signatures","block":"1508317920"}') | ./esc
 
-### get_nodes
+### get_block
 
 Get the block header and the list of nodes.
 
@@ -728,29 +730,33 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Returns**
 
-* `block_nodes.now` block time
-* `block_nodes.msg` number of messages
-* `block_nodes.nod` number of nodes
-* `block_nodes.div` dividend
-* `block_nodes.oldhash` old block hash
-* `block_nodes.minhash` input block hash
-* `block_nodes.msghash` hash of messages
-* `block_nodes.nodhash` hash of nodes
-* `block_nodes.viphash` hash of vip public keys
-* `block_nodes.nowhash` block hash
-* `block_nodes.vok` confirming signatures
-* `block_nodes.vno` forking signatures
-* `block_nodes.vtot` total number of signatures
-* `block_nodes.nodes.pk` public key of the node
-* `block_nodes.nodes.hash` hash of accounts
-* `block_nodes.nodes.msha` hash of last message
-* `block_nodes.nodes.msid` id of last message
-* `block_nodes.nodes.mtim` time of last message
-* `block_nodes.nodes.balance` sum of account balances
-* `block_nodes.nodes.status` status
-* `block_nodes.nodes.users` number of accounts
-* `block_nodes.nodes.port` port number for blockchain messaging
-* `block_nodes.nodes.ipv4` ip of the node as integer
+* `block.now` block time
+* `block.msg` number of messages
+* `block.nod` number of nodes
+* `block.div` dividend
+* `block.oldhash` old block hash
+* `block.minhash` input block hash
+* `block.msghash` hash of messages
+* `block.nodhash` hash of nodes
+* `block.viphash` hash of vip public keys
+* `block.nowhash` block hash
+* `block.vok` confirming signatures
+* `block.vno` forking signatures
+* `block.vtot` total number of signatures
+* `block.pay` is true if this is the first block in the dividend period
+
+Array of nodes is returned as well.
+
+* `block.nodes.pk` public key of the node
+* `block.nodes.hash` hash of accounts
+* `block.nodes.msha` hash of last message
+* `block.nodes.msid` id of last message
+* `block.nodes.mtim` time of last message
+* `block.nodes.balance` sum of account balances
+* `block.nodes.status` status
+* `block.nodes.users` number of accounts
+* `block.nodes.port` port number for blockchain messaging
+* `block.nodes.ipv4` ip of the node as integer
 
 **Errors**
 
@@ -758,7 +764,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_nodes","block":"1508317920"}') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"get_block","block":"1508317920"}') | ./esc
 
 ### get_accounts
 
