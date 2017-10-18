@@ -746,7 +746,7 @@ This transaction is not sent to the network, so there is no network fee.
 * `block_nodes.nodes.msha` hash of last message
 * `block_nodes.nodes.msid` id of last message
 * `block_nodes.nodes.mtim` time of last message
-* `block_nodes.nodes.weight` sum of account balances
+* `block_nodes.nodes.balance` sum of account balances
 * `block_nodes.nodes.status` status
 * `block_nodes.nodes.users` number of accounts
 * `block_nodes.nodes.port` port number for blockchain messaging
