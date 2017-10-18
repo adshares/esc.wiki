@@ -769,6 +769,8 @@ No errors specific to this method are returned by `esc`.
 ### get_accounts
 
 Print accounts of a node.
+Currently, the node will refuse to send accounts from a different block than the (default) previous one.
+In the future only accounts from blocks used for dividend calculations will be returned.
 
 **Parameters**
 
