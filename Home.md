@@ -337,7 +337,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_account","address":"000F-0000000F-XXXX"}') | ./esc
+    echo '{"run":"get_account","address":"000F-0000000F-XXXX"}' | ./esc
 
 ### get_blocks
 
@@ -394,7 +394,7 @@ In case of error local block archive (block headers) will not be updated.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_blocks","from":0,"to":0}') | ./esc
+    echo '{"run":"get_blocks","from":0,"to":0}' | ./esc
 
 ### get_broadcast
 
@@ -456,7 +456,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_broadcast","from":1491210824) | ./esc
+    echo '{"run":"get_broadcast","from":1491210824)' | ./esc
 
 ### get_log
 
@@ -593,7 +593,7 @@ For some transaction some fields are not available.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_log","from":1491210824}') | ./esc
+    echo '{"run":"get_log","from":1491210824}' | ./esc
 
 ### get_me
 
@@ -654,7 +654,7 @@ For some transaction type the meaning of the reported fields (abank, auser, amsi
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_transaction","txid":"0001:00000002:0001"}') | ./esc
+    echo '{"run":"get_transaction","txid":"0001:00000002:0001"}' | ./esc
 
 ### get_vipkyes
 
@@ -683,7 +683,7 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_vipkeys","viphash":"D3FD529F6305F574BA22F3BDF761B4778094CB38958300ACDF21D35BE03BDC4F"}') | ./esc
+    echo '{"run":"get_vipkeys","viphash":"D3FD529F6305F574BA22F3BDF761B4778094CB38958300ACDF21D35BE03BDC4F"}' | ./esc
 
 ### get_signatures
 
@@ -713,7 +713,7 @@ The function returns array of signatures.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_signatures","block":"1508317920"}') | ./esc
+    echo '{"run":"get_signatures","block":"1508317920"}' | ./esc
 
 ### get_block
 
@@ -764,7 +764,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_block","block":"1508317920"}') | ./esc
+    echo '{"run":"get_block","block":"1508317920"}' | ./esc
 
 ### get_accounts
 
@@ -793,7 +793,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_accounts","block":"1508317920","node":1}') | ./esc
+    echo '{"run":"get_accounts","block":"1508317920","node":1}' | ./esc
 
 ### get_message_list
 
@@ -823,7 +823,7 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_message_list","block":"1508317920"}') | ./esc
+    echo '{"run":"get_message_list","block":"1508317920"}' | ./esc
 
 ### get_message
 
@@ -867,7 +867,7 @@ This transaction is not sent to the network, so there is no network fee.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '{"run":"get_message","block":"1508317920","node":1,"node_msid":2}') | ./esc
+    echo '{"run":"get_message","block":"1508317920","node":1,"node_msid":2}' | ./esc
 
 ### retrieve_funds
 
@@ -1018,9 +1018,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '
-{"run":"set_account_status","address":"0001-00000000-XXXX","status":"10"}
-') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"set_account_status","address":"0001-00000000-XXXX","status":"10"}') | ./esc
 
 This transaction will set the 2nd and the 4th bit of the destination account status to 1.
 
@@ -1083,9 +1081,7 @@ No errors specific to this method are returned by `esc`.
 
 **Example**
 
-    (echo '{"run":"get_me"}'; echo '
-{"run":"unset_account_status","address":"0001-00000000-XXXX","status":"10"}
-') | ./esc
+    (echo '{"run":"get_me"}'; echo '{"run":"unset_account_status","address":"0001-00000000-XXXX","status":"10"}') | ./esc
 
 This transaction will set the 2nd and the 4th bit of the destination account status to 0.
 
