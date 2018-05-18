@@ -103,11 +103,33 @@ In addition a checksum verification result is returned (`checksum`) that can be 
 
 ## Fees
 
-Fees are expressed in nano ESC = 0.000000001 ESC (the main ESC network token).
-Most transaction have a fixed fee.
-The minimum fee is 0x1000 nano ESC.
+Fees are expressed in 10^(-11)&nbsp;ESC = 0.00000000001&nbsp;ESC (the main ESC network token).
+Most transaction have a fixed fee. The minimum transaction fee is `TXS_MIN_FEE`.
 Broadcast transactions have a variable fee part proportional to the length of the broadcasted data string.
 Wire transfer transactions have a variable fee proportional to the transferred amount.
+
+|name|amount|description
+|---|---|---|
+|`TXS_MIN_FEE`      <a name="def-txs-min-fee"></a>| 10,000 | minimum fee per transaction 
+|`TXS_DIV_FEE`      <a name="def-txs-div-fee"></a>| 405 | dividend fee collected every dividend block (100,000,000/year =&nbsp;0.001&nbsp;ESC/year)
+|`TXS_KEY_FEE`      <a name="def-txs-key-fee"></a>| 10,000,000 | change account key fee
+|`TXS_BRO_FEE(x)`   <a name="def-txs-bro-fee"></a>| 50,000 * x + `TXS_MIN_FEE` | broadcast message fee, x is message length in bytes
+|`TXS_PUT_FEE(x)`   <a name="def-txs-put-fee"></a>| x * 0.05% | local wires fee (weight), x is transferred amount
+|`TXS_LNG_FEE(x)`   <a name="def-txs-lng-fee"></a>| x * 0.05% | additional remote wires fee (weight), x is transferred amount
+|`TXS_MPT_FEE(x)`   <a name="def-txs-mpt-fee"></a>| x * 0.05% | local multiple wires fee (weight), x is transferred amount
+|`TXS_GET_FEE`      <a name="def-txs-get-fee"></a>| 1,000,000 | retreive funds from remote/dead bank request fee
+|`TXS_GOK_FEE(x)`   <a name="def-txs-gok-fee"></a>| x * 0.1% | retreive funds from remote/dead bank fee, x is retrieved amount
+|`TXS_USR_FEE`      <a name="def-txs-usr-fee"></a>| 100,000,000 | create user fee
+|`TXS_RUS_FEE`      <a name="def-txs-rus-fee"></a>| 100,000,000 | additional create user fee for remote applications
+|`TXS_SUS_FEE`      <a name="def-txs-sus-fee"></a>| 10,000,000 | set user status bits fee
+|`TXS_SBS_FEE`      <a name="def-txs-sbs-fee"></a>| 10,000,000 | set bank status bits fee
+|`TXS_UUS_FEE`      <a name="def-txs-uus-fee"></a>| 10,000,000 | unset user status bits fee
+|`TXS_UBS_FEE`      <a name="def-txs-ubs-fee"></a>| 10,000,000 | unset bank status bits fee
+|`TXS_SAV_FEE`      <a name="def-txs-sav-fee"></a>| 10,000,000 | request account status confirmation in chain fee
+|`TXS_BNK_FEE`      <a name="def-txs-bnk-fee"></a>| 100,000,000,000,000 (=1000&nbsp;ESC) | create new bank fee
+|`TXS_BKY_FEE`      <a name="def-txs-bky-fee"></a>| 10,000,000,000 (=0.1&nbsp;ESC) | change bank key fee
+|`BANK_USER_FEE(x)` <a name="def-bank-user-fee"></a>| 1 | bank user fee, charged every block
+|`MESSAGE_FEE(x)`   <a name="def-message-fee"></a>| x + 4,096 | fee for each bank message sent to network, payed by bank operator, x is message length in bytes
 
 ## Examples
 
@@ -159,9 +181,9 @@ Broadcast a message on the network.
 
 **Fees**
 
-`fee` = (0x1000 + 0x10000 * (`string_length`))
+`fee` = [`TXS_BRO_FEE(message_size)`](#def-txs-bro-fee)
 
-Fee depends on the length of the broadcasted string (string_length).
+Fee depends on the length of the broadcasted string (message size in bytes).
 
 **Returns**
 
@@ -190,7 +212,7 @@ The signature is not verified by `escd`.
 
 **Fees**
 
-`fee` = 0x1000
+`fee` = [`TXS_KEY_FEE`](#def-txs-key-fee)
 
 **Returns**
 
@@ -220,7 +242,7 @@ Only the master VIP node has the right to do this and only keys of double-spend 
 
 **Fees**
 
-`fee` = 0x10000000
+`fee` = [`TXS_BKY_FEE`](#def-txs-bky-fee)
 
 **Returns**
 
@@ -253,15 +275,15 @@ In both cases (local and remote) the new account will have the same public key a
 
 **Fees**
 
-For local accounts the fee is small:
+For local accounts:
 
-`fee` = 0x1000
+`fee` = [`TXS_USR_FEE`](#def-txs-usr-fee)
 
-For remote accounts the fee is much larger:
+For remote accounts the fee is larger:
 
-`fee` = 0x100000
+`fee` = [`TXS_USR_FEE`](#def-txs-usr-fee) + [`TXS_RUS_FEE`](#def-txs-rus-fee)
 
-In addition to the fees the "minimum account creation balance" (0x10000000) is deducted from the sending account and credited to the new account.
+In addition to the fees the "minimum account creation balance" (`USER_MIN_MASS` = 0.00000001000 ESC) is deducted from the sending account and credited to the new account.
 In case of failure the balance is returned to the sending account.
 In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node fails to accept the request within the same block period.
 
@@ -293,7 +315,7 @@ none
 
 **Fees**
 
-`fee` = 0x10000000
+`fee` = [`TXS_BNK_FEE`](#def-txs-bnk-fee)
 
 **Returns**
 
@@ -549,7 +571,7 @@ if successful
  * failed: node did not create the account 
  * accepted: node created the account
  * late: node created the account in the next block after account creation request transaction
-* `amount` amount returned on failure (0 or 0x10000000 (`USER_MIN_MASS`))
+* `amount` amount returned on failure (0 or 0.00000001000 ESC (`USER_MIN_MASS`))
 * `public_key` public key of the new account (hexadecimal)
 
 `create_node` create node request response
@@ -558,7 +580,7 @@ if successful
 * `request` accepted|failed
  * accepted: node created
  * failed: node creation failed
-* `amount` amount returned on failure (0 or 0x1000000000 (`BANK_MIN_TMASS`))
+* `amount` amount returned on failure (0 or 10 ESC (`BANK_MIN_TMASS`))
 
 The remaining transactions were initiated by users.
 The list of returned fields includes those listed below.
@@ -886,8 +908,9 @@ This method is useful in case of node failure or dispute with the node.
 
 **Fees**
 
-`fee` = 0x100000
-From the retrieved amount 100/2^12 % is deducted (0.0244%).
+`fee` = [`TXS_GET_FEE`](#def-txs-get-fee) + [`TXS_GOK_FEE(funds)`](#def-txs-gok-fee)
+
+Fixed part is for first call (retrieve request). Variable part is for second call (retrieve) and is proportional to retrieved funds.
 
 **Returns**
 
@@ -936,12 +959,14 @@ Payments to account managed by a different node are more expensive.
 **Fees**
 
 Fee for (local) transaction within a node is:
-`fee` = 0x1000 + (`amount`) >> 13
+
+`fee` = [`TXS_PUT_FEE(amount)`](#def-txs-put-fee)
 
 Fee for (remote) transaction to a different node is:
-`fee` = 0x1000 + 2 * (`amount`) >> 13
 
-The transaction has a fixed part plus approximately 0.0122% for local transaction or plus approximately 0.0244% for remote transaction.
+`fee` = [`TXS_PUT_FEE(amount)`](#def-txs-put-fee) + [`TXS_LNG_FEE(amount)`](#def-txs-lng-fee)
+
+Due to rounding the order of operations is important while calculating remote fee. Total fee is sum of rounded fees for local and remote node.
 
 **Returns**
 
@@ -959,7 +984,7 @@ No errors specific to this method are returned by `esc`.
 
 Send payment to many destinations.
 Payments to account managed by a different node are more expensive.
-The transaction is cheaper than executing multiple `send_one` transactions but does not have a `message` field.
+The transaction does not have a `message` field compared to `send_one`.
 
 **Parameters**
 
@@ -968,16 +993,13 @@ keys are destination accounts in standard account address format and values are 
 
 **Fees**
 
-Fixed fee for the transaction:
-`fixed_fee` = 0x1000
-
 Fee for each (local) wire within a node is:
-`local_fee` = 0x100 + (`wire.amount`) >> 13
+
+`local_fee` = [`TXS_MPT_FEE(amount)`](#def-txs-mpt-fee)
 
 Fee for each (remote) wire to a different node is:
-`remote_fee` = 0x100 + 2 * (`wire.amount`) >> 13
 
-The transaction has a fixed part (0x1000/10^9) plus approximately 0.0122% for each local wire and approximately 0.0244% for each remote wire.
+`remote_fee` = [`TXS_MPT_FEE(amount)`](#def-txs-mpt-fee) + [`TXS_LNG_FEE(amount)`](#def-txs-lng-fee)
 
 **Returns**
 
@@ -1006,7 +1028,7 @@ Changes of user status bits on remote nodes are not allowed.
 
 **Fees**
 
-`fee` = 0x10000
+`fee` = [`TXS_SUS_FEE`](#def-txs-sus-fee)
 
 **Returns**
 
@@ -1038,7 +1060,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Fees**
 
-`fee` = 0x10000
+`fee` = [`TXS_SBS_FEE`](#def-txs-sbs-fee)
 
 **Returns**
 
@@ -1069,7 +1091,7 @@ Changes of user status bits on remote nodes are not allowed.
 
 **Fees**
 
-`fee` = 0x10000
+`fee` = [`TXS_UUS_FEE`](#def-txs-uus-fee)
 
 **Returns**
 
@@ -1101,7 +1123,7 @@ The last 8 bits of any node can be changed only if more than 50% of the VIP node
 
 **Fees**
 
-`fee` = 0x10000
+`fee` = [`TXS_UBS_FEE`](#def-txs-ubs-fee)
 
 **Returns**
 
