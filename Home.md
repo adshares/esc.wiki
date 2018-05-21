@@ -117,8 +117,8 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |`TXS_PUT_FEE(x)`   <a name="def-txs-put-fee"></a>| x * 0.05% | local wires fee (weight), x is transferred amount
 |`TXS_LNG_FEE(x)`   <a name="def-txs-lng-fee"></a>| x * 0.05% | additional remote wires fee (weight), x is transferred amount
 |`TXS_MPT_FEE(x)`   <a name="def-txs-mpt-fee"></a>| x * 0.05% | local multiple wires fee (weight), x is transferred amount
-|`TXS_GET_FEE`      <a name="def-txs-get-fee"></a>| 1,000,000 | retreive funds from remote/dead bank request fee
-|`TXS_GOK_FEE(x)`   <a name="def-txs-gok-fee"></a>| x * 0.1% | retreive funds from remote/dead bank fee, x is retrieved amount
+|`TXS_GET_FEE`      <a name="def-txs-get-fee"></a>| 1,000,000 | retrieve funds from remote/dead bank request fee
+|`TXS_GOK_FEE(x)`   <a name="def-txs-gok-fee"></a>| x * 0.1% | retrieve funds from remote/dead bank fee, x is retrieved amount
 |`TXS_USR_FEE`      <a name="def-txs-usr-fee"></a>| 100,000,000 | create user fee
 |`TXS_RUS_FEE`      <a name="def-txs-rus-fee"></a>| 100,000,000 | additional create user fee for remote applications
 |`TXS_SUS_FEE`      <a name="def-txs-sus-fee"></a>| 10,000,000 | set user status bits fee
