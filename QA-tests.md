@@ -12,3 +12,15 @@ In case of custom location of genesis file:
 ```
 mvn clean test -f pom-esc-qa.xml -Dgenesis.file=PATH_TO_GENESIS_FILE
 ```
+
+Currently available test categories are:
+* `transfer` - local and remote transfers,
+* `retrieve_funds` - funds retrieval from inactive account.
+
+By default all tests will be run. To run specific category of tests `cucumber.options` must be defined. Below is example to run `transfer` tests:
+```
+mvn clean test -f pom-esc-qa.xml -Dcucumber.options="--tags @transfer"
+```
+
+
+
