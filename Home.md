@@ -128,7 +128,7 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |`TXS_SAV_FEE`      <a name="def-txs-sav-fee"></a>| 10,000,000 | request account status confirmation in chain fee
 |`TXS_BNK_FEE`      <a name="def-txs-bnk-fee"></a>| 500,000,000,000,000 (=5000&nbsp;ESC) | create new bank fee
 |`TXS_BKY_FEE`      <a name="def-txs-bky-fee"></a>| 10,000,000,000 (=0.1&nbsp;ESC) | change bank key fee
-|`BANK_USER_FEE(x)` <a name="def-bank-user-fee"></a>| (10,000,000/year =&nbsp;0.0001&nbsp;ESC/year) * x | bank user fee, charged every block, x is a number of users created in a bank
+|`BANK_USER_FEE(x)` <a name="def-bank-user-fee"></a>| (1,000,000/year =&nbsp;0.00001&nbsp;ESC/year) * x | bank user fee, charged every block, x is a number of users created in a bank
 |`MESSAGE_FEE(x)`   <a name="def-message-fee"></a>| x + 4,096 | fee for each bank message sent to network, payed by bank operator, x is message length in bytes
 
 ## Examples
