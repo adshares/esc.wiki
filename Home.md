@@ -113,7 +113,7 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |`TXS_MIN_FEE`      <a name="def-txs-min-fee"></a>| 10,000 | minimum fee per transaction 
 |`TXS_DIV_FEE`      <a name="def-txs-div-fee"></a>| (600,000,000/year =&nbsp;0.006&nbsp;ESC/year) | dividend fee collected every dividend block 
 |`TXS_KEY_FEE`      <a name="def-txs-key-fee"></a>| 10,000,000 | change account key fee
-|`TXS_BRO_FEE(x)`   <a name="def-txs-bro-fee"></a>| `TXS_MIN_FEE` if length<32 bytes, 1000 for each next byte | broadcast message fee, x is message length in bytes
+|`TXS_BRO_FEE(x)`   <a name="def-txs-bro-fee"></a>| `TXS_MIN_FEE` if length<=32 bytes, 1000 for each next byte | broadcast message fee, x is message length in bytes
 |`TXS_PUT_FEE(x)`   <a name="def-txs-put-fee"></a>| x * 0.05% | local wires fee (weight), x is transferred amount
 |`TXS_LNG_FEE(x)`   <a name="def-txs-lng-fee"></a>| x * 0.05% | additional remote wires fee (weight), x is transferred amount
 |`TXS_MPT_FEE(x)`   <a name="def-txs-mpt-fee"></a>| x * 0.05% | local multiple wires fee (weight), x is transferred amount
