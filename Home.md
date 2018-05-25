@@ -111,7 +111,7 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |name|amount|description
 |---|---|---|
 |`TXS_MIN_FEE`      <a name="def-txs-min-fee"></a>| 10,000 | minimum fee per transaction 
-|`TXS_DIV_FEE`      <a name="def-txs-div-fee"></a>| (100,000,000/year =&nbsp;0.001&nbsp;ESC/year) | dividend fee collected every dividend block 
+|`TXS_DIV_FEE`      <a name="def-txs-div-fee"></a>| (600,000,000/year =&nbsp;0.006&nbsp;ESC/year) | dividend fee collected every dividend block 
 |`TXS_KEY_FEE`      <a name="def-txs-key-fee"></a>| 10,000,000 | change account key fee
 |`TXS_BRO_FEE(x)`   <a name="def-txs-bro-fee"></a>| 50,000 * x + `TXS_MIN_FEE` | broadcast message fee, x is message length in bytes
 |`TXS_PUT_FEE(x)`   <a name="def-txs-put-fee"></a>| x * 0.05% | local wires fee (weight), x is transferred amount
@@ -126,9 +126,9 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |`TXS_UUS_FEE`      <a name="def-txs-uus-fee"></a>| 10,000,000 | unset user status bits fee
 |`TXS_UBS_FEE`      <a name="def-txs-ubs-fee"></a>| 10,000,000 | unset bank status bits fee
 |`TXS_SAV_FEE`      <a name="def-txs-sav-fee"></a>| 10,000,000 | request account status confirmation in chain fee
-|`TXS_BNK_FEE`      <a name="def-txs-bnk-fee"></a>| 500,000,000,000,000 (=5000&nbsp;ESC) | create new bank fee
+|`TXS_BNK_FEE`      <a name="def-txs-bnk-fee"></a>| 100,000,000,000,000 (=1000&nbsp;ESC) | create new bank fee
 |`TXS_BKY_FEE`      <a name="def-txs-bky-fee"></a>| 10,000,000,000 (=0.1&nbsp;ESC) | change bank key fee
-|`BANK_USER_FEE(x)` <a name="def-bank-user-fee"></a>| (1,000,000/year =&nbsp;0.00001&nbsp;ESC/year) * x | bank user fee, charged every block, x is a number of users created in a bank
+|`BANK_USER_FEE(x)` <a name="def-bank-user-fee"></a>| (60,000,000/year =&nbsp;0.0006&nbsp;ESC/year) * x | bank user fee, charged every block, x is a number of users created in a bank
 |`MESSAGE_FEE(x)`   <a name="def-message-fee"></a>| x + 4,096 | fee for each bank message sent to network, payed by bank operator, x is message length in bytes
 
 ## Examples
