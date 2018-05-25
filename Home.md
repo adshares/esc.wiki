@@ -177,7 +177,7 @@ Broadcast a message on the network.
 
 **Parameters**
 
-* `message` hexadecimal string (without leading '0x', with even number of character)
+* `message` hexadecimal string (without leading '0x', with even number of character). Maximum size of message is 32000 bytes. It means that maximum length of message string is 64000, because every byte is encoded as two characters.
 
 **Fees**
 
