@@ -117,7 +117,7 @@ Wire transfer transactions have a variable fee proportional to the transferred a
 |`TXS_PUT_FEE(x)`   <a name="def-txs-put-fee"></a>| x * 0.05% | local wires fee (weight), x is transferred amount
 |`TXS_LNG_FEE(x)`   <a name="def-txs-lng-fee"></a>| x * 0.05% | additional remote wires fee (weight), x is transferred amount
 |`TXS_MPT_FEE(x)`   <a name="def-txs-mpt-fee"></a>| x * 0.05% | local multiple wires fee (weight), x is transferred amount
-|`TXS_GET_FEE`      <a name="def-txs-get-fee"></a>| 1,000,000 | retrieve funds from remote/dead bank request fee
+|`TXS_GET_FEE`      <a name="def-txs-get-fee"></a>| 1,000,000 | retrieve funds from remote/dead bank request fee (each retrieve_funds function call)
 |`TXS_GOK_FEE(x)`   <a name="def-txs-gok-fee"></a>| x * 0.1% | retrieve funds from remote/dead bank fee, x is retrieved amount, also TXS_LNG_FEE is charged by receiving node
 |`TXS_USR_FEE`      <a name="def-txs-usr-fee"></a>| 100,000,000 | create user fee
 |`TXS_RUS_FEE`      <a name="def-txs-rus-fee"></a>| 100,000,000 | additional create user fee for remote applications
@@ -908,9 +908,9 @@ This method is useful in case of node failure or dispute with the node.
 
 **Fees**
 
-`fee` = [`TXS_GET_FEE`](#def-txs-get-fee) + [`TXS_GOK_FEE(funds)`](#def-txs-gok-fee) + [`TXS_LNG_FEE(funds)`](#def-txs-lng-fee) 
+`fee` = 2*[`TXS_GET_FEE`](#def-txs-get-fee) + [`TXS_GOK_FEE(funds)`](#def-txs-gok-fee) + [`TXS_LNG_FEE(funds)`](#def-txs-lng-fee) 
 
-Fixed part is for first call (retrieve request). Variable part is for second call (retrieve) and is proportional to retrieved funds.
+Fixed part is charged for both calls (retrieve request and actual retrieve).. Variable part is for second call (retrieve) and is proportional to retrieved funds.
 
 **Returns**
 
