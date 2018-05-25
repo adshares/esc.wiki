@@ -283,7 +283,7 @@ For remote accounts the fee is larger:
 
 `fee` = [`TXS_USR_FEE`](#def-txs-usr-fee) + [`TXS_RUS_FEE`](#def-txs-rus-fee)
 
-In addition to the fees the "minimum account creation balance" (`USER_MIN_MASS` = 0.00000001000 ESC) is deducted from the sending account and credited to the new account.
+In addition to the fees the "minimum account creation balance" (`USER_MIN_MASS` = 0.00020000000 ESC) is deducted from the sending account and credited to the new account.
 In case of failure the balance is returned to the sending account.
 In case of remote account creation requests the network will return the "minimum account creation balance" to the sending account if the remote node fails to accept the request within the same block period.
 
@@ -571,7 +571,7 @@ if successful
  * failed: node did not create the account 
  * accepted: node created the account
  * late: node created the account in the next block after account creation request transaction
-* `amount` amount returned on failure (0 or 0.00000001000 ESC (`USER_MIN_MASS`))
+* `amount` amount returned on failure (0 or (`USER_MIN_MASS`))
 * `public_key` public key of the new account (hexadecimal)
 
 `create_node` create node request response
@@ -580,7 +580,7 @@ if successful
 * `request` accepted|failed
  * accepted: node created
  * failed: node creation failed
-* `amount` amount returned on failure (0 or 10 ESC (`BANK_MIN_TMASS`))
+* `amount` amount returned on failure (0 or (`BANK_MIN_TMASS`))
 
 The remaining transactions were initiated by users.
 The list of returned fields includes those listed below.
