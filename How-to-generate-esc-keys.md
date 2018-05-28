@@ -38,5 +38,4 @@ PK: 124793C618E3D25A96011F690EB00089144D89FB58FB96D7A3BFCEC78DFF5F8A
 SG: C248A65080E7CED9081DDB3C849A17AEC102B3D044A3F38E530DD28A4AC9B3D5934B5ECA3306894BDCF0B3D8951F0FB339889CBC3D63EF3A54E6FA6EAD2C1A00
 ```
 
-Please store your secret key (SK) securely and copy PK and SK to use it to participate in distributed genesis block creation.
-Further instruction can be found on: https://genesis.adshares.net/
+Please store your secret key (SK) securely and copy PK and SK.
