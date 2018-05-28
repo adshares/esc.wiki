@@ -908,9 +908,9 @@ This method is useful in case of node failure or dispute with the node.
 
 **Fees**
 
-`fee` = 2*[`TXS_GET_FEE`](#def-txs-get-fee) + [`TXS_GOK_FEE(funds)`](#def-txs-gok-fee) + [`TXS_LNG_FEE(funds)`](#def-txs-lng-fee) 
+`fee` = 2*[`TXS_GET_FEE`](#def-txs-get-fee) + [`TXS_GOK_FEE(funds)`](#def-txs-gok-fee) + [`TXS_LNG_FEE(funds-TXS_GOK_FEE(funds))`](#def-txs-lng-fee) 
 
-Fixed part is charged for both calls (retrieve request and actual retrieve).. Variable part is for second call (retrieve) and is proportional to retrieved funds.
+Fixed part is charged for both calls (retrieve request and actual retrieve). Variable part is for second call (retrieve) and is proportional to retrieved funds. 
 
 **Returns**
 
