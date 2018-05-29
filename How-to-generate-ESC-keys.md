@@ -15,7 +15,7 @@ git clone https://github.com/adshares/esc.git
 Then proceed to compile key generation program
 
 ```
-cd esc/external/ed25519
+cd esc/ed25519
 make
 ```
 ## Key generation
